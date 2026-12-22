@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <meta name="description" content="A simple kitchen timer for keeping several dishes on track, with everyday timers too.">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+  
+  <title>Daily Timer</title>
+<link rel="canonical" href="https://kim-kwang-il.github.io/"></head>
+<body class="timer-home">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Daily Timer">
+        <span class="brand-icon"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="11" stroke="currentColor" stroke-width="2.5"/><path d="M16 9v7l4 3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span>
+        <span>Daily Timer</span>
+      </a>
+      <div class="home-tools">
+      <button id="queue-action" class="icon-button settings-trigger" type="button" aria-label="Timer queue" data-i18n-label="myTimers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h10"/></svg>
+        <span class="queue-badge" id="count" hidden>0</span>
+      </button>
+      <button id="settings-action" class="icon-button settings-trigger" type="button" aria-label="Settings" data-i18n-label="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+      </button>
+      </div>
+    </div>
+  </header>
+  <main class="page">
+    <div class="page-heading sr-only"><span id="page-title">Kitchen timers</span><p id="page-intro">Keep every dish on time.</p></div>
+    <section class="timer-panel" aria-labelledby="clock-label">
+      <section id="shared-timer" class="shared-timer" hidden>
+        <strong id="incoming-title" data-i18n="sharedTimer">Shared timer</strong><span id="shared-description"></span>
+        <div class="clock-actions"><button id="shared-edit" type="button" class="secondary-button" data-i18n="edit">Edit</button>
+        <button id="shared-start" type="button" class="primary-button" data-i18n="start">Start</button>
+        <button id="shared-dismiss" type="button" class="secondary-button" data-i18n="close">Close</button></div>
+      </section>
+      <div class="clock-area">
+        <div class="clock" id="clock">
+          <h1><button id="choose-action" aria-haspopup="dialog"><span id="clock-label"></span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button></h1>
+          <div class="time" id="time" role="timer">10:00</div>
+          <span id="clock-state" class="sr-only"></span>
+          <div id="scale"><div id="ticks" aria-hidden="true"></div><input id="duration" type="range" min="30" max="3600" step="30" value="600"></div>
+          <div class="progress-track" hidden><div class="progress-fill" id="ring"></div></div>
+        </div>
+        <div id="reason" hidden><span id="basis"></span> · <button class="text-button" id="original" data-i18n="original"></button></div>
+        <div class="clock-actions">
+          <button class="primary-button" id="main-action"></button>
+          <button class="secondary-button" id="extend" hidden>+0:30</button>
+          <button class="secondary-button" id="another" hidden>+</button>
+        </div>
+        <button id="next" hidden></button>
+        <div id="taste" hidden><p data-i18n="rate"></p><div id="votes"></div></div>
+        <button id="meal-open" class="text-button" data-i18n="meal"></button>
+      </div>
+    </section>
+    </main>
+  <dialog id="meal-dialog">
+    <form method="dialog" class="dialog-heading"><h2 data-i18n="meal"></h2><button class="icon-button" data-i18n-label="close">×</button></form>
+    <form id="meal-form">
+      <label class="field"><span data-i18n="serve"></span><input type="datetime-local" id="serve" required></label>
+      <div id="dishes"></div>
+      <button class="text-button" type="button" id="add-dish" data-i18n="addDish"></button>
+      <div id="timeline" aria-live="polite"></div>
+      <p class="dialog-note" data-i18n="keep"></p>
+      <button class="primary-button dialog-submit" data-i18n="schedule"></button>
+    </form>
+  </dialog>
+  <dialog id="picker-dialog" aria-labelledby="picker-title">
+    <div class="dialog-heading"><h2 id="picker-title" data-i18n="chooseTimer">Choose timer</h2><button id="picker-close" class="icon-button" type="button" aria-label="Close" data-i18n-label="close">×</button></div>
+    <div class="preset-tabs" role="group" aria-label="Timer category">
+      <button id="kitchen-tab" type="button" aria-pressed="true" data-i18n="kitchen">Kitchen</button>
+      <button id="everyday-tab" type="button" aria-pressed="false" data-i18n="everyday">Everyday</button>
+    </div>
+    <div class="presets" id="presets"></div>
+    <p class="preset-hint" data-i18n="exampleHint">Example times. Adjust to your recipe.</p>
+    <details id="history"><summary data-i18n="history"></summary><div id="records"></div><button class="text-button" id="erase" data-i18n="erase"></button></details>
+    <button class="text-button" id="edit-time" type="button" data-i18n="editTime">Adjust time</button>
+  </dialog>
+  <dialog id="queue-dialog" aria-labelledby="queue-title">
+    <div class="dialog-heading"><h2 id="queue-title" data-i18n="myTimers">Timer queue</h2><button id="queue-close" class="icon-button" type="button" aria-label="Close" data-i18n-label="close">×</button></div>
+    <aside class="queue-panel">
+      <button id="custom-action" class="secondary-button new-timer" type="button"></button>
+      <div id="timer-list" class="timer-list"></div>
+      <button class="clear-button" id="clear-done" type="button" hidden data-i18n="clearDone">Clear finished</button>
+      <button class="text-button" id="share-action" type="button" data-i18n="shareTimer">Share timer</button>
+      <div class="notification-box">
+        <strong data-i18n="alerts">Timer alerts</strong><p data-i18n="alertHint">Get a notification when a timer ends while the app is open.</p>
+        <button id="notify-action" class="text-button" type="button" data-i18n="enableNotifications">Enable notifications</button>
+      </div>
+    </aside>
+    <section class="saved-panel" aria-labelledby="saved-title">
+      <div class="saved-heading"><h2 id="saved-title" data-i18n="savedTitle">Saved presets</h2><button id="save-preset" class="text-button" type="button" data-i18n="savePreset">Save current preset</button></div>
+      <div id="saved-list"></div><p id="saved-hint" data-i18n="savedHint">Save up to 2 presets for quick access.</p>
+    </section>
+  </dialog>
+  <section id="ad-slot" class="ad-slot" hidden><span data-i18n="advertisement">Advertisement</span><div id="ad-content"></div></section>
+  <dialog id="settings-dialog">
+    <div class="dialog-heading"><h2 data-i18n="settings">Settings</h2><button id="settings-close" class="icon-button" type="button" aria-label="Close">×</button></div>
+    <div class="settings-row"><span data-i18n="language">Language</span>
+      <label class="language"><select id="language" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="es">Español</option><option value="ja">日本語</option></select></label>
+    </div>
+    <div class="settings-row"><span data-i18n="sound">Sound</span><button id="sound-toggle" class="icon-button" type="button"></button></div>
+      <div class="settings-row"><button id="pro-action" class="text-button" type="button">Daily Timer Pro</button></div>
+    <footer class="footer"><span data-i18n="footer">Timers are saved on this device. Keep the app open for reliable alerts.</span><a class="guides-link" href="/guides/en/index.html" data-i18n="guides">Timer guides</a><a href="/privacy.html" data-i18n="privacyPolicy">Privacy policy</a><label id="metrics-option" hidden><input id="metrics-consent" type="checkbox"> <span data-i18n="metricsConsent">Share anonymous usage counts</span></label><button id="privacy-options" class="text-button" type="button" hidden data-i18n="privacyOptions">Privacy and cookie settings</button></footer>
+  </dialog>
+  <dialog id="custom-dialog">
+    <form id="custom-form">
+      <div class="dialog-heading"><h2 data-i18n="customTimer">Custom timer</h2><button id="close-dialog" class="icon-button" type="button" aria-label="Close">×</button></div>
+      <label class="field"><span data-i18n="timerName">Timer name</span><input id="custom-name" maxlength="60" required></label>
+      <div class="duration-fields">
+        <label class="field"><span data-i18n="hours">Hours</span><input id="custom-hours" type="number" min="0" max="24" value="0" required></label>
+        <label class="field"><span data-i18n="minutes">Minutes</span><input id="custom-minutes" type="number" min="0" max="59" value="5" required></label>
+        <label class="field"><span data-i18n="seconds">Seconds</span><input id="custom-seconds" type="number" min="0" max="59" value="0" required></label>
+      </div>
+      <p id="form-error" class="form-error" role="alert"></p>
+      <button class="primary-button dialog-submit" type="submit" data-i18n="startTimer">Start timer</button>
+    </form>
+  </dialog>
+  <dialog id="share-dialog">
+    <div class="dialog-heading"><h2 data-i18n="shareTimer">Share timer</h2><button id="share-close" class="icon-button" type="button">×</button></div>
+    <p class="dialog-note" data-i18n="shareHint">The link includes the timer name and duration.</p>
+    <label class="field"><span data-i18n="shareLink">Timer link</span><input id="share-link" readonly></label>
+    <button id="share-copy" class="primary-button dialog-submit" type="button" data-i18n="copyLink">Copy link</button>
+  </dialog>
+  <dialog id="save-dialog">
+    <form id="save-form">
+      <div class="dialog-heading"><h2 data-i18n="savePreset">Save current preset</h2><button type="button" class="icon-button" id="save-close" aria-label="Close">×</button></div>
+      <label class="field"><span data-i18n="timerName">Timer name</span><input id="preset-name" maxlength="60" required></label>
+      <p id="preset-duration"></p>
+      <button class="primary-button dialog-submit" type="submit" data-i18n="savePreset">Save current preset</button>
+    </form>
+  </dialog>
+  <dialog id="pro-dialog">
+    <div class="dialog-heading"><h2>Daily Timer Pro</h2><button type="button" class="icon-button" id="pro-close" aria-label="Close">×</button></div>
+    <p data-i18n="proBenefit">Save up to 50 presets and remove ads with a one-time purchase.</p>
+    <p id="pro-status" role="status"></p>
+    <div id="purchase-area">
+      <label class="field"><span data-i18n="recoveryKey">Recovery key</span><input id="recovery-key" readonly></label>
+      <p class="dialog-note" data-i18n="keyHint">Keep this key somewhere safe to restore Pro on another device.</p>
+      <button class="text-button" id="copy-key" type="button" data-i18n="copyKey">Copy recovery key</button>
+      <button class="primary-button dialog-submit" id="checkout-action" type="button" data-i18n="buyPro">Continue to checkout</button>
+    </div>
+    <form id="restore-form">
+      <label class="field"><span data-i18n="restoreKey">Restore with a recovery key</span><input id="restore-key" autocomplete="off" spellcheck="false" maxlength="64" required></label>
+      <button class="secondary-button" type="submit" data-i18n="restorePro">Restore Pro</button>
+    </form>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

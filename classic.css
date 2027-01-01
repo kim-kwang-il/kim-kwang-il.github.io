@@ -1,6 +1,5 @@
 .classic{--canvas:#f6f5f0;--ink:#20221f;--accent:#b33712;--accent-hover:#962b0b;--selected:#fcece5;--muted:#64645d;--line:#dfdfd7;--soft:#efefe9}
-.classic .brand-icon:before,.classic .brand-icon:after,.classic #meal-open:before{display:none}
-.classic .brand-icon svg{display:block;color:var(--ink)}
+.classic #meal-open:before{display:none}
 /* One landscape coordinate system. No permission or operating system lock required. */
 .classic{padding:0;overflow:hidden}
 .classic-viewport{
@@ -10,6 +9,7 @@
 }
 .classic-stage{min-height:100%;position:relative}
 .classic .page{grid-template-columns:minmax(0,1fr);min-width:0}
+.timer-home.classic>#toast{bottom:auto;top:calc(var(--top) + 10px);width:max-content;overflow-wrap:anywhere}
 @media(orientation:portrait){
  .classic-viewport{
    width:var(--usable);height:var(--across);
@@ -22,7 +22,10 @@
    max-height:calc(100vw - var(--left) - var(--right) - 20px);
    transform:translate(-50%,-50%) rotate(90deg)
  }
- .classic>#toast{top:calc(var(--top) + var(--usable)/2);left:calc(var(--left) + 36px);bottom:auto;transform:translate(-50%,-50%) rotate(90deg);max-width:85dvh}
+ .timer-home.classic>#toast{
+   top:calc(var(--top) + var(--usable)/2);left:calc(100vw - var(--right) - 10px);
+   transform-origin:0 0;transform:rotate(90deg) translateX(-50%);max-width:85dvh
+ }
  .classic dialog #toast{bottom:12px}
 }
 .classic .display{position:static;container-type:normal;isolation:auto}
@@ -37,91 +40,69 @@
 .classic .trim-keys button:disabled{opacity:.42}
 .classic .trim-keys button:focus-visible{outline-offset:2px}
 .classic #scale:focus-within{outline-color:var(--accent);outline-offset:3px}
-.classic #countdown:has(#scale:active) .dial{box-shadow:inset 2px 5px 12px #40382442,0 0 0 1px #aba89b}
 .classic .dial #grip{filter:none}
-.classic .console,.classic .display,.classic .console .clock-actions{display:block;border:0;background:none;box-shadow:none;padding:0;color:var(--ink);overflow:visible}
+.classic .console,.classic .display,.classic .console .clock-actions{
+  display:block;border:0;background:none;box-shadow:none;padding:0;color:var(--ink);overflow:visible
+}
 .classic .display:after,.classic .progress-track,.classic #ticks,.classic #scale:after{display:none}
-.classic #choose-action{font-size:20px;color:var(--ink);font-weight:500}
-.classic .display h1{margin:0 auto 22px}
-.twins{display:grid;grid-template-columns:1fr 1fr;gap:4%;position:relative;isolation:isolate}
-.twins:before{content:"";position:absolute;left:43%;top:6%;bottom:6%;right:43%;background:linear-gradient(90deg,#aca99b,#d3d0c2 36%,#8f8c80 37%,#f7f4e7 40%,#e9e6d9 58%,#b7b4a7 63%,#898678 70%);box-shadow:0 4px 4px #3937274a}
-.twins>div{position:relative;padding:4%;border-radius:50% 9% 9% 50%;background:linear-gradient(118deg,#fffef4 15%,#ebe8db 70%,#d1cfc2);box-shadow:inset 1px 1px 1px #fffef9,0 0 0 1px #36332614,1px 3px 0 #b7b4a6,3px 8px 8px -4px #473f3454,10px 20px 24px -8px #443b2e36}
-.twins #countdown{border-radius:9% 50% 50% 9%}
-.dial{box-sizing:border-box;border-radius:50%;background:#f7f5e9;box-shadow:0 0 0 1px #d1cdbd,inset 1px 3px 5px #413e342e,inset 3px 7px 12px #413e340e,0 2px 1px #ffffffa1}
+/* Both faces share the height left above one fixed row of controls. */
+.classic .page{
+  --edge:clamp(8px,2.4cqh,22px);
+  --key:clamp(48px,13cqh,62px);
+  --below:clamp(14px,4cqh,36px);
+  --separation:clamp(18px,6cqw,96px);
+  --extra:calc(var(--note,0px) + var(--upcoming,0px));
+  --diameter:min((100cqw - 2 * var(--edge) - var(--separation)) / 2,
+                 max(140px,100cqh - 2 * var(--edge) - var(--key) - var(--below) - var(--extra)));
+  max-width:none;width:100%;min-height:100cqh;padding:var(--edge);align-content:center
+}
+.classic .page:has(#reason:not([hidden])){--note:62px}
+.classic .page:has(#next:not([hidden])){--upcoming:50px}
+.classic .twins{
+  display:grid;grid-template-columns:repeat(2,var(--diameter));gap:var(--separation);
+  justify-content:center;width:100%
+}
+.twins>div{position:relative;min-width:0}
+.dial{border-radius:50%;background:#f7f5e9;box-shadow:0 0 0 1px #dedbd0}
 .dial svg{display:block;width:100%;fill:currentColor}
 .dial text{font:500 18px "Plex Sans",sans-serif;letter-spacing:-.05em}
 .dial path[id],.dial g,.dial circle{filter:drop-shadow(1px 2px 1px #332f2530)}
-.classic #scale{position:absolute;inset:4%;width:92%;height:92%;margin:0;border-radius:50%;cursor:grab}
+.classic #scale{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:50%;cursor:grab}
 .classic #scale:active{cursor:grabbing}
+.classic #countdown:has(#scale:active) .dial{box-shadow:0 0 0 1px #c6a994}
 .classic .display :focus-visible{outline-color:var(--accent)}
-.classic .console .clock-actions{margin:28px auto 0;display:flex;justify-content:center;gap:12px}
-.classic .console .clock-actions button:is(#main-action,#manage,#extend,#another){border-radius:10px;box-shadow:0 2px 0 #bfbdaf;background:#eeeDE5;border:1px solid #d2d0c6;padding-inline:12px}
-.classic .console .clock-actions button:is(#main-action,#manage){flex:0 1 216px;border-color:var(--ink);background:var(--ink);color:#fff;box-shadow:0 2px 0 #0d0e0d}
+.classic .console .clock[data-state=done]{margin-bottom:0}
+.classic .console .clock-actions{
+  --step:clamp(6px,1.8cqw,20px);
+  display:grid;align-items:center;justify-items:center;
+  grid-template-columns:minmax(0,1fr) 114px clamp(140px,24cqw,224px) minmax(0,1fr) 114px;
+  gap:var(--step);width:min(100%,830px);margin:var(--below) auto 0
+}
+.classic .clock-actions h1{min-width:0;width:100%;margin:0;display:flex;justify-content:center}
+.classic #choose-action{font-size:clamp(16px,2.2cqw,20px);gap:5px;padding:0;min-width:0;font-weight:500;color:var(--ink)}
+.classic .adjusters,.classic .home-tools{display:flex;align-items:center;justify-content:center;gap:8px;margin:0}
+.classic .console .clock-actions button:is(#main-action,#manage,#extend,#another){
+  border-radius:10px;box-shadow:0 2px 0 #bfbdaf;background:#eeede5;border:1px solid #d2d0c6;
+  padding-inline:6px;gap:5px;height:44px;font-size:15px
+}
+.classic .console .clock-actions button:is(#main-action,#manage){
+  width:100%;min-width:0;height:var(--key);font-size:clamp(15px,2.2cqw,18px);
+  border-color:var(--ink);background:var(--ink);color:#fff;box-shadow:0 2px 0 #0d0e0d
+}
+.classic .console .clock-actions button#another{width:44px;font-size:22px}
 .classic #main-action svg{color:#ff8652}
 .classic .console .clock-actions button:not(#main-action):active{transform:translateY(2px)}
-.classic .console .clock[data-state=done]{margin-bottom:0}
-.classic #meal-open{margin-top:16px}
-/* Give all space outside the controls to the analog pair. */
-@container instrument (height > 500px) and (aspect-ratio < 9/5){
- .classic .page,.classic .header-inner{max-width:none;width:100%;padding-inline:clamp(12px,2cqw,32px)}
- .classic .header-inner{height:clamp(48px,7cqh,76px);min-height:48px}
- .classic .page{padding-block:0 6px;min-height:calc(100cqh - clamp(48px,7cqh,76px))}
- .classic .console{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:12px}
- .classic .clock,.classic .display{display:contents}
- .classic .twins{
-   grid-column:1/-1;justify-self:center;
-   width:min(100%,max(280px,(100cqh - max(198px,7cqh + 146px)) * 2.08));
-   margin:0 auto clamp(14px,2.5cqh,28px)
- }
- .classic .display h1{grid-area:2/1;margin:0}
- .classic .trim-keys{grid-area:2/2}
- .classic .console .clock-actions{grid-area:2/3;margin:0;gap:6px}
- .classic .clock:not([data-state=ready]) ~ .clock-actions{grid-column:2/4;justify-self:center;width:min(100%,350px)}
- .classic .console .clock-actions button:is(#main-action,#manage,#extend,#another){padding-inline:7px;gap:5px}
- .classic #times,.classic #reason{grid-column:1/-1;justify-content:center}
- .classic #meal-open{margin-top:6px}
+.classic #meal-open{grid-column:4;margin:0;font-size:clamp(14px,1.9cqw,17px);line-height:1.25;min-width:0;padding:0;overflow-wrap:anywhere}
+.classic #next,.classic #reason,.classic #taste{margin-top:6px;max-width:100%;overflow-wrap:anywhere}
+.classic #times,.classic #next{flex-wrap:wrap;justify-content:center;gap:4px}
+.classic #shared-timer{margin:4px 0 8px;padding:8px;overflow-wrap:anywhere}
+@container instrument (width < 650px){
+  .classic .console .clock-actions{grid-template-columns:minmax(0,1fr) 106px 134px minmax(0,1fr) 88px;gap:5px}
+  .classic .adjusters,.classic .home-tools{gap:2px}
 }
-/* Compact controls keep both dials the same size when the timer starts. */
-@container instrument (max-height:500px) or (min-aspect-ratio:9/5){
- .classic-stage{
-   --gutter:clamp(10px,1.6cqw,32px);
-   --space:calc(100cqw - 3 * var(--gutter));
-   --pair:min(calc(100cqh * 1.95),calc(var(--space) - clamp(124px,15cqw,204px)));
-   display:grid;grid-template-columns:var(--pair) minmax(0,1fr);column-gap:var(--gutter);
-   grid-template-rows:auto 1fr;position:relative;
-   padding-inline:var(--gutter);
- }
- .classic .site-header,.classic .page{grid-column:2;width:100%}
- .classic .header-inner{height:clamp(48px,15cqh,80px);min-height:48px;padding:0;justify-content:center}
- .classic .brand{display:none}
- .classic .home-tools{margin:0;gap:14px}
- .classic .page{max-width:248px;min-height:0;max-height:calc(100cqh - clamp(48px,15cqh,80px));
-   overflow:auto;align-self:center;padding:6px;width:min(248px,100% + 12px);justify-self:center;margin-inline:0}
- .classic .page:has(#taste:not([hidden])){align-items:start}
- .classic .twins{
-   position:absolute;width:var(--pair);left:var(--gutter);
-   top:50cqh;transform:translateY(-50%);
- }
- .classic .display h1{margin:0 auto}
- .classic #choose-action{font-size:17px;gap:6px}
- .classic .trim-keys{gap:14px;margin-top:4px}
- .classic .console .clock-actions{
-   display:flex;flex-wrap:wrap;align-items:center;gap:clamp(12px,4.5cqh,24px) 8px;
-   margin-top:clamp(12px,4.5cqh,24px)
- }
- .classic .console .clock-actions:has(#another:not([hidden])){margin-top:4px}
- .classic .console .clock-actions button:is(#main-action,#manage,#another,#extend){
-   padding-inline:4px;gap:5px;height:44px;font-size:15px
- }
- .classic .console .clock-actions button:is(#main-action,#manage){order:1;flex:0 0 100%;height:clamp(46px,13cqh,60px)}
- .classic .console .clock-actions button#another{width:44px;font-size:22px}
- .classic .console .clock-actions button#extend{min-width:56px}
- .classic #meal-open,.classic #next,.classic #reason,.classic #taste{margin-top:6px;max-width:100%;overflow-wrap:anywhere}
- .classic #meal-open{font-size:14px;line-height:1.25}
- .classic #times{flex-wrap:wrap;justify-content:center;gap:4px}
- .classic #next{flex-wrap:wrap;gap:4px;justify-content:center}
- .classic #shared-timer{margin:4px 0 8px;padding:8px;overflow-wrap:anywhere}
- .classic #shared-timer .clock-actions{margin-top:4px}
+@container instrument (width < 495px){
+  .classic .console .clock-actions{grid-template-columns:minmax(0,1fr) 106px 134px}
+  .classic #meal-open{grid-column:1/3}
 }
 /* Stationary socket, movable key. Keep the native button's full hit area. */
 .classic .classic-stage .console .clock-actions button#main-action{
@@ -151,9 +132,3 @@
  .classic #main-keycap,.classic #main-action.pressed #main-keycap{transform:none}
  .classic #main-action #main-keycap{box-shadow:inset 0 1px 1px #ffffff48,0 2px #151611}
 }
-@container instrument (max-height:330px){
- .classic .console .clock-actions{margin-top:9px}
- .classic #meal-open{margin-top:3px}
-}
-/* Base portrait rules use device width. The turned stage has its own width. */
-.classic #clock ~ .clock-actions #main-action{min-width:0}

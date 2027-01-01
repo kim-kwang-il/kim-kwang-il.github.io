@@ -30,7 +30,7 @@ function mountStage(){
   document.body.prepend(viewport);
   viewport.append(stage);
   stage.append(document.querySelector('.site-header'),document.querySelector('main.page'));
-  stage.querySelector('.brand').href='?theme=classic';
+  stage.querySelector('.site-header').hidden=true;
 }
 
 // Keep the switch's hit area stationary as the cap travels.
@@ -102,7 +102,15 @@ export function mountDials(sound){
   minus.id='less-time';plus.id='more-time';
   minus.textContent='−';plus.textContent='+';
   trim.append(minus,plus);
-  el('time').after(hint,trim);
+  el('time').after(hint);
+  // Keep focus order in sync with the single row beneath the faces.
+  const actions=el('main-action').parentElement;
+  const adjusters=document.createElement('div');
+  adjusters.className='adjusters';
+  adjusters.append(trim,el('extend'),el('another'));
+  actions.prepend(document.querySelector('.display h1'),adjusters);
+  actions.append(el('meal-open'),document.querySelector('.home-tools'));
+  actions.after(el('reason'));
   const scale=el('scale'),slider=el('duration');
   el('countdown').append(scale);
   slider.setAttribute('aria-describedby','dial-help');

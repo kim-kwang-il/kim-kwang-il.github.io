@@ -9,7 +9,7 @@ export const messages = {
     ready:'Ready',running:'Running',paused:'Paused',finished:'Finished',start:'Start',pause:'Pause',resume:'Resume',restart:'Restart',reset:'Reset',remove:'Remove',
     focus:'Focus',cooking:'Cooking',break:'Break',laundry:'Laundry',custom:'Custom timer',minUnit:'min',
     emptyTitle:'No timers yet',emptyHint:'Start a preset or create a custom timer.',
-    soundOn:'Mute sound',soundOff:'Enable sound',language:'Language',close:'Close',
+    testSound:'Test sound',soundBlocked:'Sound blocked. Open Settings and tap Test sound.',soundOn:'Mute sound',soundOff:'Enable sound',language:'Language',close:'Close',
     limit:'You can keep up to 12 timers. Remove one to add another.',invalid:'Enter a duration from 1 second to 24 hours.',
     doneToast:'Timer finished',notifyTitle:'Timer finished',select:'Select timer'
   },
@@ -23,7 +23,7 @@ export const messages = {
     ready:'준비',running:'실행 중',paused:'일시 정지',finished:'완료',start:'시작',pause:'일시 정지',resume:'계속',restart:'다시 시작',reset:'초기화',remove:'삭제',
     focus:'집중',cooking:'요리',break:'휴식',laundry:'빨래',custom:'직접 설정',minUnit:'분',
     emptyTitle:'아직 타이머가 없어요',emptyHint:'프리셋을 시작하거나 직접 만들어 보세요.',
-    soundOn:'소리 끄기',soundOff:'소리 켜기',language:'언어',close:'닫기',
+    testSound:'미리 듣기',soundBlocked:'소리 재생이 차단됐어요. 설정에서 미리 듣기를 눌러 주세요.',soundOn:'소리 끄기',soundOff:'소리 켜기',language:'언어',close:'닫기',
     limit:'타이머는 최대 12개까지 저장할 수 있어요.',invalid:'1초부터 24시간까지 설정해 주세요.',
     doneToast:'타이머 완료',notifyTitle:'타이머 완료',select:'타이머 선택'
   },
@@ -37,7 +37,7 @@ export const messages = {
     ready:'Listo',running:'En marcha',paused:'En pausa',finished:'Terminado',start:'Iniciar',pause:'Pausar',resume:'Continuar',restart:'Reiniciar',reset:'Restablecer',remove:'Eliminar',
     focus:'Enfoque',cooking:'Cocina',break:'Descanso',laundry:'Lavado',custom:'Personalizado',minUnit:'min',
     emptyTitle:'Aún no hay temporizadores',emptyHint:'Inicia uno predefinido o crea uno personalizado.',
-    soundOn:'Silenciar sonido',soundOff:'Activar sonido',language:'Idioma',close:'Cerrar',
+    testSound:'Probar sonido',soundBlocked:'Audio bloqueado. Pulsa Probar sonido en Ajustes.',soundOn:'Silenciar sonido',soundOff:'Activar sonido',language:'Idioma',close:'Cerrar',
     limit:'Puedes guardar hasta 12 temporizadores.',invalid:'Introduce una duración de 1 segundo a 24 horas.',
     doneToast:'Temporizador terminado',notifyTitle:'Temporizador terminado',select:'Seleccionar temporizador'
   },
@@ -51,7 +51,7 @@ export const messages = {
     ready:'準備完了',running:'実行中',paused:'一時停止',finished:'完了',start:'開始',pause:'一時停止',resume:'再開',restart:'もう一度',reset:'リセット',remove:'削除',
     focus:'集中',cooking:'料理',break:'休憩',laundry:'洗濯',custom:'カスタム',minUnit:'分',
     emptyTitle:'タイマーはまだありません',emptyHint:'プリセットを開始するか、作成してください。',
-    soundOn:'音を消す',soundOff:'音を有効にする',language:'言語',close:'閉じる',
+    testSound:'試聴する',soundBlocked:'設定で「試聴する」をタップして音声を許可してください。',soundOn:'音を消す',soundOff:'音を有効にする',language:'言語',close:'閉じる',
     limit:'タイマーは最大12個です。',invalid:'1秒から24時間で設定してください。',
     doneToast:'タイマー完了',notifyTitle:'タイマー完了',select:'タイマーを選択'
   }

@@ -8,7 +8,7 @@
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/style.css?v=18">
   
   <title>Daily Timer</title>
 <link rel="canonical" href="https://kim-kwang-il.github.io/"></head>
@@ -104,7 +104,7 @@
     <div class="settings-row"><span data-i18n="language">Language</span>
       <label class="language"><select id="language" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="es">Español</option><option value="ja">日本語</option></select></label>
     </div>
-    <div class="settings-row"><span data-i18n="sound">Sound</span><button id="sound-toggle" class="icon-button" type="button"></button></div>
+    <div class="settings-row"><span data-i18n="sound">Sound</span><button id="test-sound" class="text-button" type="button" data-i18n="testSound">Test sound</button><button id="sound-toggle" class="icon-button" type="button"></button></div>
       <div class="settings-row"><button id="pro-action" class="text-button" type="button">Daily Timer Pro</button></div>
     <footer class="footer"><span data-i18n="footer">Timers are saved on this device. Keep the app open for reliable alerts.</span><a class="guides-link" href="/guides/en/index.html" data-i18n="guides">Timer guides</a><a href="/privacy.html" data-i18n="privacyPolicy">Privacy policy</a><label id="metrics-option" hidden><input id="metrics-consent" type="checkbox"> <span data-i18n="metricsConsent">Share anonymous usage counts</span></label><button id="privacy-options" class="text-button" type="button" hidden data-i18n="privacyOptions">Privacy and cookie settings</button></footer>
   </dialog>
@@ -151,6 +151,6 @@
     </form>
   </dialog>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/app.js"></script>
+  <script type="module" src="/app.js?v=18"></script>
 </body>
 </html>

@@ -1,8 +1,9 @@
+import {createChime} from './chime.js';
 import {mealDate,localMinute,plan,mealTimers,learn} from './kitchen.js';
 import {track,initMetrics} from './metrics.js';
 import {shareURL,parseShare} from './share.js';
 import {initCommerce} from './commerce.js';
-import {messages} from './i18n.js';
+import {messages} from './i18n.js?v=18';
 import {extendTimer,MAX_TIMERS,validDuration,validTimer,remaining,createTimer,reconcile,pauseTimer,resumeTimer,resetTimer,restartTimer,formatTime} from './timer.js';
 
 const $ = id => document.getElementById(id);
@@ -17,7 +18,7 @@ const paths = {
   break:'<path d="M3 9h14v5a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5ZM17 10h2a3 3 0 0 1 0 6h-2M2 22h18M7 3v3m5-3v3"/>',
   laundry:'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="14" r="5"/><path d="M8 6h1m3 0h4M8 14q2-2 4 0t4 0"/>',
   play:'<path d="m8 5 11 7-11 7z"/>',pause:'<path d="M8 5v14m8-14v14"/>',
-  reset:'<path d="M3 12a9 9 0 1 1 3 7M3 5v7h7"/>',
+  reset:'<path fill="none" d="M3.5 10a8.5 8.5 0 1 1 1.1 6.7M3.5 4.5V10H9"/>',
   remove:'<path d="M4 7h16M9 7V4h6v3m3 0-1 14H7L6 7m4 4v6m4-6v6"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   sound:'<path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
@@ -27,7 +28,7 @@ const paths = {
 };
 const icon = key => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+paths[key]+'</svg>';
 const STORAGE = 'daily-timer-v1';
-let language='en', sound=true, timers=[], selected=null, draft='pasta', group='kitchen', audio=null, toastTimeout, registration, editingIncoming=false;
+let language='en', sound=true, timers=[], selected=null, draft='pasta', group='kitchen', toastTimeout, registration, editingIncoming=false;
 const tr = key => messages[language][key] || messages.en[key] || key;
 function readState() {
   try {
@@ -48,29 +49,9 @@ function toast(message) {
   clearTimeout(toastTimeout);
   toastTimeout=setTimeout(()=>$('toast').classList.remove('show'),3000);
 }
-function unlockAudio() {
-  if (!sound) return;
-  try {
-    const Audio=window.AudioContext || window.webkitAudioContext;
-    if (!Audio) return;
-    audio ||= new Audio();
-    if (audio.state==='suspended') audio.resume().catch(()=>{});
-  } catch {}
-}
-function chime() {
-  if (!sound || !audio || audio.state!=='running') return;
-  try {
-    const start=audio.currentTime;
-    [660,830,990].forEach((freq,i)=>{
-      const osc=audio.createOscillator(), gain=audio.createGain(), at=start+i*.16;
-      osc.type='sine';osc.frequency.value=freq;
-      gain.gain.setValueAtTime(0,at);
-      gain.gain.linearRampToValueAtTime(.15,at+.025);
-      gain.gain.exponentialRampToValueAtTime(.001,at+.35);
-      osc.connect(gain);gain.connect(audio.destination);osc.start(at);osc.stop(at+.36);
-    });
-  } catch {}
-}
+const chimes=createChime(()=>toast(tr('soundBlocked')));
+function unlockAudio() { if(sound) chimes.prepare(); }
+function chime() { if(sound) chimes.play(); }
 function labelFor(t) {return presets.some(p=>p.id===t.presetId) ? tr(t.presetId) : t.label;}
 function current() {return timers.find(t=>t.id===selected);}
 function localize() {
@@ -88,6 +69,8 @@ function localize() {
 }
 function renderSound() {
   const b=$('sound-toggle');
+  if($('test-sound')) $('test-sound').hidden=!sound;
+  if(!sound) chimes.stop();
   b.innerHTML=icon(sound?'sound':'mute');
   b.setAttribute('aria-label',tr(sound?'soundOn':'soundOff'));
   b.title=tr(sound?'soundOn':'soundOff');
@@ -102,9 +85,9 @@ function renderNotifications() {
   b.textContent=tr(key);b.disabled=key!=='enableNotifications';
 }
 function alertFinished(t) {
-  toast(tr('doneToast')+' · '+labelFor(t));chime();
+  toast(tr('doneToast')+' · '+labelFor(t));
   if ('Notification' in window && Notification.permission==='granted') {
-    const title=tr('notifyTitle'), options={body:labelFor(t),icon:'/icon-192.png',tag:t.id};
+    const title=tr('notifyTitle'), options={body:labelFor(t),icon:'/icon-192.png',tag:t.id,silent:!sound};
     if (registration) registration.showNotification(title,options).catch(()=>{});
     else try {new Notification(title,options);} catch {}
   }
@@ -314,17 +297,19 @@ function addTimer(label,ms,presetId) {
   timers.unshift(t);selected=t.id;save();render();track('timer_started');return true;
 }
 function tick() {
+  let sounded=false;
   const due=timers.filter(t=>t.startAt&&t.startAt<=Date.now());
   if(due.length){
     due.forEach(t=>{delete t.startAt;if(t.endsAt>Date.now())track('timer_started');});save();render();
     const names=due.filter(t=>t.endsAt>Date.now()).map(labelFor);
-    if(names.length){const msg=tr('cook')+' · '+names.join(', ');toast(msg);chime();
-      if(registration&&'Notification' in window&&Notification.permission==='granted')registration.showNotification(msg).catch(()=>{});
+    if(names.length){const msg=tr('cook')+' · '+names.join(', ');toast(msg);chime();sounded=true;
+      if(registration&&'Notification' in window&&Notification.permission==='granted')registration.showNotification(msg,{silent:!sound}).catch(()=>{});
     }
   }
   const result=reconcile(timers);
   if(result.finished.length) {
     timers=result.timers;save();render();
+    if(!sounded)chime();
     result.finished.forEach(()=>track('timer_finished'));
     result.finished.forEach(id=>{const t=timers.find(x=>x.id===id);if(t) alertFinished(t);});
   } else {
@@ -342,7 +327,8 @@ $('main-action').onclick=()=>{
   else {const p=presets.find(p=>p.id===draft) || presets[2];const learned=adjusted===null&&records.find(r=>r.key===p.id);
     if(addTimer(tr(p.id),durationOf(p),p.id)&&learned)track(learned.count>=3?'model_started':'personal_started');}
 };
-$('sound-toggle').onclick=()=>{sound=!sound;unlockAudio();save();renderSound();};
+$('test-sound')?.addEventListener('click',chime);
+$('sound-toggle').onclick=()=>{sound=!sound;if(sound)chime();save();renderSound();};
 $('language').onchange=e=>{language=e.target.value in messages?e.target.value:'en';save();localize();render();};
 $('clear-done').onclick=()=>{timers=timers.filter(t=>t.status!=='done');if(!current()) selected=null;save();render();};
 $('notify-action').onclick=async()=>{
@@ -396,7 +382,11 @@ $('custom-form').onsubmit=e=>{
   }
 };
 window.addEventListener('storage',e=>{if(e.key===STORAGE){readState();if(!current()) selected=null;localize();render();}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden) tick();});
+// A restored timer may not have had a user gesture on this page yet.
+document.addEventListener('click',()=>{
+  if(timers.some(t=>t.status==='running'))unlockAudio();
+},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
 readState();
 selected=timers.find(t=>t.status==='running')?.id || null;
 const requestedLanguage=new URLSearchParams(location.search).get('lang');

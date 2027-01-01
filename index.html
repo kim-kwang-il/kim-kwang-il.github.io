@@ -3,15 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f2efe6">
+  <meta name="theme-color" content="#faf9f5">
   <meta name="description" content="A simple kitchen timer for keeping several dishes on track, with everyday timers too.">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="preload" href="/glaze.webp" as="image">
   <link rel="stylesheet" href="/style.css?v=18">
   
-  <link rel="stylesheet" href="/ceramic.css">
   <title>Daily Timer</title>
 <link rel="canonical" href="https://kim-kwang-il.github.io/"></head>
 <body class="timer-home">
@@ -43,11 +41,9 @@
       </section>
       <div class="clock-area">
         <div class="clock" id="clock">
-          <div class="clock-face">
-            <h1><button id="choose-action" aria-haspopup="dialog"><span id="clock-label"></span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button></h1>
-            <div class="time" id="time" role="timer">10:00</div>
-            <span id="clock-state" class="sr-only"></span>
-          </div>
+          <h1><button id="choose-action" aria-haspopup="dialog"><span id="clock-label"></span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button></h1>
+          <div class="time" id="time" role="timer">10:00</div>
+          <span id="clock-state" class="sr-only"></span>
           <div id="scale"><div id="ticks" aria-hidden="true"></div><input id="duration" type="range" min="30" max="3600" step="30" value="600"></div>
           <div class="progress-track" hidden><div class="progress-fill" id="ring"></div></div>
         </div>
@@ -155,6 +151,6 @@
     </form>
   </dialog>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/app.js?v=20"></script>
+  <script type="module" src="/app.js?v=19"></script>
 </body>
 </html>

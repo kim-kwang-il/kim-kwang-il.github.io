@@ -173,7 +173,6 @@ $('next').onclick=()=>$('queue-dialog').showModal();
 function scale(seconds){
   if(slider.dataset.seconds===String(seconds))return;
   slider.dataset.seconds=seconds;slider.value=seconds;
-  $('clock').style.setProperty('--turn', ((seconds-600)/30*.65)+'deg');
   const ticks=$('ticks');ticks.replaceChildren();
   for(let i=-20;i<=20;i++){
     const n=seconds/30+i;

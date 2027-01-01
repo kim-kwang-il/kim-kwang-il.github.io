@@ -1,6 +1,6 @@
-import {mountDials} from './dials.js';
+import {mountDials} from './dials.js?v=23';
 import {showChef} from './pixel.js';
-import {createChime} from './chime.js?v=19';
+import {createChime} from './chime.js?v=23';
 import {mealDate,localMinute,plan,mealTimers,learn} from './kitchen.js';
 import {track,initMetrics} from './metrics.js';
 import {shareURL,parseShare} from './share.js';
@@ -186,7 +186,7 @@ function scale(seconds){
     ticks.append(mark);
   }
 }
-const showDials=new URLSearchParams(location.search).get('theme')==='classic'?mountDials():null;
+const showDials=new URLSearchParams(location.search).get('theme')==='classic'?mountDials(()=>{if(sound)chimes.keyClick();}):null;
 if(!showDials){
   let drag;
   $('scale').addEventListener('pointerdown',e=>{
@@ -292,8 +292,9 @@ function renderClock() {
   const actionKey=action+':'+language;
   if($('main-action').dataset.action!==actionKey) {
     $('main-action').dataset.action=actionKey;
-    $('main-action').innerHTML=icon(action==='pause'?'pause':action==='restart'?'reset':'play');
-    $('main-action').append(document.createTextNode(tr(action)));
+    const face=$('main-keycap')||$('main-action');
+    face.innerHTML=icon(action==='pause'?'pause':action==='restart'?'reset':'play');
+    face.append(document.createTextNode(tr(action)));
   }
 }
 function render() {renderPresets();renderList();renderClock();feedback();}

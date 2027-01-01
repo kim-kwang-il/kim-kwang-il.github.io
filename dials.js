@@ -1,9 +1,9 @@
 // An optional twin-dial face. The duration range remains the sole editing control.
 const copy={
-  ko:['현재 시각','오른쪽 바늘을 돌려 시간을 맞추세요','남은 시간','시작까지','시간'],
-  en:['Local time','Turn the right hand to set the timer','Time left','Starts in','hours'],
-  ja:['現在時刻','右の針を回して時間を設定','残り時間','開始まで','時間'],
-  es:['Hora local','Gira la aguja derecha para ajustar el tiempo','Tiempo restante','Empieza en','horas']
+  ko:['현재 시각','오른쪽 눈금을 누르거나 돌리세요','남은 시간','시작까지','시간','30초 줄이기','30초 늘리기'],
+  en:['Local time','Tap or turn the right dial','Time left','Starts in','hours','Subtract 30 seconds','Add 30 seconds'],
+  ja:['現在時刻','右の目盛りをタップかドラッグ','残り時間','開始まで','時間','30秒減らす','30秒増やす'],
+  es:['Hora local','Toca o gira la esfera derecha','Tiempo restante','Empieza en','horas','Restar 30 segundos','Añadir 30 segundos']
 };
 function dial(timer){
   const count=timer?6:12;
@@ -17,45 +17,127 @@ function dial(timer){
     face+='<text x="'+72*Math.sin(angle)+'" y="'+(6-72*Math.cos(angle))+'" text-anchor="middle">'+
       (timer?(i||6)*10:(i||12))+'</text>';
   }
-  if(timer)face+='<g id="hand"><path d="M-5 2L-2 -58H2L5 2Z"/><path fill="#e25321" d="M-4 -94h8v8l-4 4-4-4z"/></g>';
+  if(timer)face+='<circle id="minute-arc" r="97" fill="none" stroke="#dc501e" stroke-width="3" transform="rotate(-90)"/><g id="hand"><path d="M-5 2L-2 -58H2L5 2Z"/><path fill="#e25321" d="M-4 -94h8v8l-4 4-4-4z"/></g>';
   else face+='<path id="hours" d="M-5 3h10v-52h-10z"/><path id="minutes" d="M-3 4h6v-65h-6z"/><path id="seconds" fill="#e25321" d="M-1 16h2v-99h-2z"/>';
-  return '<div class="dial">'+face+'<circle r="11"/><circle r="4" fill="#eb5d29"/></svg></div>';
+  const center=timer?'<circle r="17" fill="#131411"/><circle r="15" fill="#3b3c36" stroke="#696b60"/><path id="grip" d="M-2 -14h4v10h-4Z" fill="#ff793a"/>':'<circle r="11"/><circle r="4" fill="#eb5d29"/>';
+  return '<div class="dial">'+face+center+'</svg></div>';
 }
-export function mountDials(){
+const rotated=matchMedia('(orientation: portrait)');
+function mountStage(){
+  const viewport=document.createElement('div'),stage=document.createElement('div');
+  viewport.className='classic-viewport';
+  stage.className='classic-stage';
+  document.body.prepend(viewport);
+  viewport.append(stage);
+  stage.append(document.querySelector('.site-header'),document.querySelector('main.page'));
+  stage.querySelector('.brand').href='?theme=classic';
+}
+
+// Keep the switch's hit area stationary as the cap travels.
+function mountSwitch(key,sound){
+  const cap=document.createElement('span');
+  cap.id='main-keycap';
+  key.append(cap);
+  let release,at=0,contact=null,startedOn;
+  const inside=e=>{
+    const r=key.getBoundingClientRect();
+    return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+  };
+  function press(){
+    clearTimeout(release);
+    at=performance.now();
+    key.classList.add('pressed');
+  }
+  function lift(){
+    clearTimeout(release);
+    release=setTimeout(()=>key.classList.remove('pressed'),Math.max(0,75-performance.now()+at));
+  }
+  key.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    contact=e.pointerId;
+    startedOn=key.dataset.action;
+    key.setPointerCapture(contact);
+    press();
+  };
+  key.onpointermove=e=>{
+    if(e.pointerId===contact)key.classList.toggle('pressed',inside(e));
+  };
+  key.onlostpointercapture=key.onpointercancel=()=>{contact=null;lift()};
+  key.onkeydown=e=>{
+    if(![' ','Enter'].includes(e.key))return;
+    if(e.repeat){e.preventDefault();return}
+    press();
+  };
+  key.onkeyup=key.onblur=lift;
+  key.addEventListener('click',e=>{
+    if(e.detail>0&&(!inside(e)||startedOn&&startedOn!==key.dataset.action)){
+      e.preventDefault();e.stopImmediatePropagation();lift();return;
+    }
+    if(!key.classList.contains('pressed'))press();
+    lift();
+    try{navigator.vibrate?.(12)}catch{}
+    sound();
+  },true);
+}
+
+export function mountDials(sound){
   document.body.classList.add('classic');
   document.querySelector('meta[name=theme-color]')?.setAttribute('content','#f6f5f0');
   const el=id=>document.getElementById(id);
   el('chef').hidden=true;
+  mountStage();
+  mountSwitch(el('main-action'),sound);
   const pair=document.createElement('div');
   pair.className='twins';
   pair.innerHTML='<div id="local" role="img">'+dial(false)+'</div><div id="countdown">'+dial(true)+'</div>';
   el('time').before(pair);
   const hint=document.createElement('p');
   hint.id='dial-help';
-  el('time').after(hint);
+  const readout=document.createElement('div');
+  readout.className='readout';
+  el('time').before(readout);
+  const minus=document.createElement('button'),plus=document.createElement('button');
+  minus.id='less-time';plus.id='more-time';
+  minus.textContent='−';plus.textContent='+';
+  readout.append(minus,el('time'),plus);
+  readout.after(hint);
   const scale=el('scale'),slider=el('duration');
   el('countdown').append(scale);
   slider.setAttribute('aria-describedby','dial-help');
-  let last;
-  function turn(e){
+  function adjust(seconds){
+    const target=Math.min(+slider.max,Math.max(+slider.min,seconds));
+    if(+slider.value===target)return;
+    slider.value=target;
+    slider.dispatchEvent(new Event('input'));
+  }
+  minus.onclick=()=>adjust(+slider.value-30);
+  plus.onclick=()=>adjust(+slider.value+30);
+  let last,rotation;
+  function turn(e,tap){
     const rect=scale.getBoundingClientRect();
-    const x=e.clientX-rect.left-rect.width/2,y=e.clientY-rect.top-rect.height/2;
-    if(Math.hypot(x,y)<rect.width*.12)return;
+    const dx=e.clientX-rect.left-rect.width/2,dy=e.clientY-rect.top-rect.height/2;
+    // In portrait the stage is turned clockwise, so undo that rotation for input.
+    const [x,y]=rotation?[dy,-dx]:[dx,dy];
+    const radius=Math.hypot(x,y)/rect.width;
+    if(radius<.1)return;
     const pos=(Math.atan2(x,-y)*180/Math.PI+360)%360;
-    // Keep the hand at the end stop when a drag crosses twelve.
     let value=pos;
-    if(last!==undefined)value=last+((pos-last+540)%360-180);
-    else if(pos<1.5)value=360;
+    if(tap&&radius>=.29&&radius<=.41&&Math.abs(pos-Math.round(pos/60)*60)<8){
+      value=Math.round(pos/60)*60||360;
+    }else if(last!==undefined){
+      value=last+((pos-last+540)%360-180);
+    }else if(pos<1.5)value=360;
     last=Math.min(360,Math.max(3,value));
-    const seconds=Math.round(last/3)*30;
-    if(+slider.value!==seconds){slider.value=seconds;slider.dispatchEvent(new Event('input'))}
+    adjust(Math.round(last/3)*30);
   }
   scale.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return;
     e.preventDefault();slider.focus({preventScroll:true});scale.setPointerCapture(e.pointerId);
-    last=undefined;turn(e);
+    last=undefined;rotation=rotated.matches;turn(e,true);
   };
-  scale.onpointermove=e=>{if(scale.hasPointerCapture(e.pointerId))turn(e)};
+  scale.onpointermove=e=>{
+    if(scale.hasPointerCapture(e.pointerId)&&rotation===rotated.matches)turn(e,false);
+  };
   scale.onlostpointercapture=()=>last=undefined;
   const rotate=(id,angle)=>el(id).setAttribute('transform','rotate('+angle+')');
   let previous;
@@ -76,7 +158,16 @@ export function mountDials(){
     lastDraw=key;
     const text=copy[lang]||copy.en;
     const hours=seconds>3600;
-    rotate('hand',seconds/(hours?240:10));
+    const degrees=seconds/(hours?240:10);
+    rotate('hand',degrees);
+    rotate('grip',degrees);
+    const length=2*Math.PI*97;
+    el('minute-arc').setAttribute('stroke-dasharray',(length*degrees/360)+' '+length);
+    minus.hidden=plus.hidden=state!=='ready';
+    minus.disabled=seconds<=+slider.min;
+    plus.disabled=seconds>=+slider.max;
+    minus.setAttribute('aria-label',text[5]);
+    plus.setAttribute('aria-label',text[6]);
     if(el('countdown').dataset.hours!==String(hours)){
       el('countdown').dataset.hours=String(hours);
       el('countdown').querySelectorAll('text').forEach((n,i)=>n.textContent=(i||6)*(hours?4:10));

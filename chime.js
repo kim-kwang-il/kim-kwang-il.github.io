@@ -91,7 +91,29 @@ export function createChime(onBlocked) {
       if (id === generation) onBlocked();
     }
   }
-  return {prepare, play, stop};
+  // Two brief impacts of a spring-loaded switch, independent of the alarm source.
+  let keyBuffer;
+  function keyClick() {
+    prepare();
+    if(!context)return;
+    try {
+      if(!keyBuffer){
+        keyBuffer=context.createBuffer(1,Math.ceil(rate*.052),rate);
+        const data=keyBuffer.getChannelData(0);
+        for(const [offset,hz,gain] of [[0,470,.19],[.019,810,.095]]){
+          for(let i=0;i<rate*.03;i++){
+            const t=i/rate,noise=(Math.random()-.5)*Math.exp(-980*t);
+            data[Math.round(offset*rate)+i]+=gain*(noise+Math.sin(2*Math.PI*hz*t)*Math.exp(-215*t));
+          }
+        }
+      }
+      const key=context.createBufferSource();
+      key.buffer=keyBuffer;
+      key.connect(context.destination);
+      key.start();
+    } catch {} // A blocked click must never block starting the timer.
+  }
+  return {prepare, play, stop, keyClick};
 }
 
 // A suspended browser can leave play() or resume() pending indefinitely.

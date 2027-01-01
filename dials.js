@@ -5,6 +5,7 @@ const copy={
   ja:['現在時刻','右の目盛りをタップかドラッグ','残り時間','開始まで','時間','30秒減らす','30秒増やす'],
   es:['Hora local','Toca o gira la esfera derecha','Tiempo restante','Empieza en','horas','Restar 30 segundos','Añadir 30 segundos']
 };
+const moreLabel={ko:'더보기',en:'More',es:'Más',ja:'その他'};
 function dial(timer){
   const count=timer?6:12;
   let face='<svg viewBox="-100 -100 200 200" aria-hidden="true">';
@@ -80,6 +81,52 @@ function mountSwitch(key,sound){
   },true);
 }
 
+// Reuse the original buttons and their handlers in the compact controls dialog.
+function mountMore(actions,el){
+  const more=document.createElement('button');
+  more.type='button';
+  more.id='more-action';
+  more.setAttribute('aria-haspopup','dialog');
+  more.setAttribute('aria-controls','more-dialog');
+  more.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></svg>';
+  actions.append(more);
+
+  const menu=document.createElement('dialog');
+  menu.id='more-dialog';
+  menu.setAttribute('aria-labelledby','more-title');
+  menu.innerHTML=`
+    <form method="dialog" class="dialog-heading">
+      <h2 id="more-title"></h2>
+      <button class="icon-button" id="more-close" data-i18n-label="close">×</button>
+    </form>
+    <div class="adjusters">
+      <div class="trim-keys"><button id="less-time">−</button><span id="precise-time" aria-live="polite"></span><button id="more-time">+</button></div>
+    </div>
+    <div class="more-links"></div>`;
+  document.body.append(menu);
+  menu.querySelector('.adjusters').append(el('extend'));
+  for(const [id,key] of [['queue-action','myTimers'],['meal-open','meal'],['settings-action','settings']]){
+    const button=el(id);
+    const label=document.createElement('span');
+    label.dataset.i18n=key;
+    button.removeAttribute('data-i18n');
+    button.prepend(label);
+    button.querySelector('svg')?.remove();
+    button.setAttribute('aria-haspopup','dialog');
+    button.addEventListener('click',()=>menu.close(),true);
+    menu.querySelector('.more-links').append(button);
+  }
+  more.onclick=()=>{more.focus({preventScroll:true});menu.showModal()};
+  menu.addEventListener('click',e=>{
+    if(e.target!==menu)return;
+    const r=menu.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)menu.close();
+  });
+  // The dish picker already offers another timer. Use this key only during a scheduled wait.
+  el('another').dataset.i18n='newTimer';
+  return {trim:menu.querySelector('.trim-keys'),minus:el('less-time'),plus:el('more-time'),more,readout:el('precise-time')};
+}
+
 export function mountDials(sound){
   document.body.classList.add('classic');
   document.querySelector('meta[name=theme-color]')?.setAttribute('content','#f6f5f0');
@@ -96,21 +143,11 @@ export function mountDials(sound){
   el('time').className='sr-only';
   hint.id='dial-help';
   hint.className='sr-only';
-  const trim=document.createElement('div');
-  trim.className='trim-keys';
-  const minus=document.createElement('button'),plus=document.createElement('button');
-  minus.id='less-time';plus.id='more-time';
-  minus.textContent='−';plus.textContent='+';
-  trim.append(minus,plus);
   el('time').after(hint);
-  // Keep focus order in sync with the single row beneath the faces.
   const actions=el('main-action').parentElement;
-  const adjusters=document.createElement('div');
-  adjusters.className='adjusters';
-  adjusters.append(trim,el('extend'),el('another'));
-  actions.prepend(document.querySelector('.display h1'),adjusters);
-  actions.append(el('meal-open'),document.querySelector('.home-tools'));
+  actions.prepend(document.querySelector('.display h1'));
   actions.after(el('reason'));
+  const {trim,minus,plus,more,readout}=mountMore(actions,el);
   const scale=el('scale'),slider=el('duration');
   el('countdown').append(scale);
   slider.setAttribute('aria-describedby','dial-help');
@@ -174,6 +211,13 @@ export function mountDials(sound){
     const length=2*Math.PI*97;
     el('minute-arc').setAttribute('stroke-dasharray',(length*degrees/360)+' '+length);
     trim.hidden=state!=='ready';
+    if(!trim.hidden)readout.textContent=el('time').textContent;
+    const title=moreLabel[lang]||moreLabel.en;
+    if(more.getAttribute('aria-label')!==title){
+      more.setAttribute('aria-label',title);
+      el('more-title').textContent=title;
+      el('extend').textContent=text[6];
+    }
     minus.disabled=seconds<=+slider.min;
     plus.disabled=seconds>=+slider.max;
     minus.setAttribute('aria-label',text[5]);

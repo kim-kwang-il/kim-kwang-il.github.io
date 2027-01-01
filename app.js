@@ -1,4 +1,4 @@
-import {createChime} from './chime.js';
+import {createChime} from './chime.js?v=19';
 import {mealDate,localMinute,plan,mealTimers,learn} from './kitchen.js';
 import {track,initMetrics} from './metrics.js';
 import {shareURL,parseShare} from './share.js';

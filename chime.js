@@ -7,8 +7,11 @@ function makeTone() {
       const offset = Math.round((start + index * .18) * rate);
       for (let i = 0; i < rate * .48; i++) {
         const t = i / rate;
-        const envelope = Math.min(1, t / .012) * Math.exp(-9 * t) * Math.min(1, (.48 - t) / .04);
-        samples[offset + i] += .55 * envelope * Math.sin(2 * Math.PI * hz * t);
+        // Sustain each tone longer for small speakers; fade before the next pulse.
+        const decay = index === 2 ? 9 : 24;
+        const envelope = Math.min(1, t / .012) * Math.exp(-decay * Math.max(0, t - .075))
+          * Math.min(1, (.48 - t) / .04);
+        samples[offset + i] += .85 * envelope * Math.sin(2 * Math.PI * hz * t);
       }
     });
   }

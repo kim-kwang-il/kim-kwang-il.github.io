@@ -4,19 +4,24 @@
   --accent:#156159;--accent-hover:#104942;--selected:#dff5ea;
   --sky:#192845;--shell:#a5dacf;--lemon:#ffda65;
 }
-html:has(.timer-home){background:#f4f6ef}
+html:has(.timer-home){background:#b6e5d9}
+html:has(.classic){background:#f6f5f0}
+.timer-home{
+  --top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px);
+  --left:env(safe-area-inset-left,0px);--right:env(safe-area-inset-right,0px);
+  --height:100vh;--usable:calc(var(--height) - var(--top) - var(--bottom));
+  min-height:var(--height);padding:var(--top) var(--right) var(--bottom) var(--left);
+}
+@supports(height:100dvh){.timer-home{--height:100dvh}}
+.timer-home dialog{max-width:calc(100% - var(--left) - var(--right) - 24px)}
+.timer-home #toast{bottom:calc(var(--bottom) + 16px)}
 .timer-home .header-inner{height:72px;max-width:870px;padding-inline:clamp(16px,4vw,32px);gap:8px}
 .timer-home .brand{min-height:44px;letter-spacing:-.055em}
-.brand-icon{width:23px;height:23px}
+.brand-icon{position:relative;width:23px;height:23px}
 .brand-icon svg{display:none}
 .brand-icon:before{content:"";width:22px;height:22px;background:currentColor;clip-path:polygon(27% 0,73% 0,73% 9%,91% 9%,91% 27%,100% 27%,100% 73%,91% 73%,91% 91%,73% 91%,73% 100%,27% 100%,27% 91%,9% 91%,9% 73%,0 73%,0 27%,9% 27%,9% 9%,27% 9%)}
-.brand-icon:after{position:absolute;content:"";width:5px;height:7px;border:solid var(--canvas);border-width:0 0 3px 3px;transform:translate(1px,-1px)}
-.timer-home .page{max-width:476px;min-height:calc(100svh - 72px);padding:16px 20px 6svh;grid-template-columns:minmax(0,1fr)}
-.console{
-  background:linear-gradient(155deg,#bce8db,var(--shell) 50%,#8ac6bd);
-  padding:15px 15px 23px;border:1px solid #6ba39b;border-radius:36px;
-  box-shadow:inset 0 3px 1px #f1fffa9e,inset 0 -3px 2px #65a8a28c,0 5px #639d97,0 6px #527e79,0 15px 18px -9px #203e3952,0 28px 52px -20px #24443c2b
-}
+.brand-icon:after{position:absolute;left:8px;top:6px;content:"";width:5px;height:7px;border:solid var(--canvas);border-width:0 0 3px 3px;transform:translate(1px,-1px)}
+.timer-home .page{max-width:476px;min-height:calc(var(--usable) - 72px);padding:16px 20px 6svh;grid-template-columns:minmax(0,1fr)}
 .display{
   width:100%;overflow:hidden;background:var(--sky);border:6px solid #203a46;border-radius:25px;
   box-shadow:0 2px 1px #e4fff1bd,0 -2px 1px #4c8e8c,inset 0 0 0 3px #111c30;
@@ -77,36 +82,90 @@ html:has(.timer-home){background:#f4f6ef}
 @media(max-width:380px){
  .timer-home .page{padding-inline:12px}
  .timer-home dialog{padding:16px}
- .console{padding:12px 12px 18px;border-radius:30px}
  .console .clock-actions{gap:6px;margin:0}
  .console .clock-actions button:is(#main-action,#manage,#extend,#another){padding:0 7px;font-size:16px;gap:6px}
  .console .clock-actions button#another{width:46px;font-size:24px}
 }
 @media(max-height:700px){
  .timer-home .header-inner{height:60px;min-height:60px}
- .timer-home .page{min-height:calc(100svh - 60px);padding-block:8px 12px;max-width:408px}
+ .timer-home .page{min-height:calc(var(--usable) - 60px);padding-block:8px 12px;max-width:408px}
  .display h1{margin:4px auto 0}
  #scale{margin:12px auto 6px}
  .console .clock .progress-track{margin:33px auto}
  #meal-open{margin-top:16px}
 }
-@media(max-height:500px) and (min-width:570px){
- .timer-home .page{max-width:740px;padding:2px 16px 8px}
- .console{display:grid;grid-template-columns:48% 1fr;column-gap:16px;align-items:center;padding:12px}
- .console .clock{display:contents}
- .display{grid-column:1;grid-row:1/6}
- .console .clock-actions,#scale,#times,.console .progress-track,#reason{grid-column:2}
- .display .time{font-size:16cqw}
- .display .time.long{font-size:13cqw}
- #chef{margin-top:2px}
- #meal-open{margin-top:6px}
+
+/* The phone itself is the case. Extra height goes to the display. */
+.timer-home:not(.classic){
+  --edge:clamp(12px,3.6vw,22px);
+  background:linear-gradient(165deg,#b6e5d9,var(--shell) 54%,#8fcac1);
+  display:flex;flex-direction:column;
 }
-.brand-icon{position:relative}
-.brand-icon:after{left:8px;top:6px}
-@media(max-height:500px) and (min-width:570px){
- .timer-home:not(.classic) .console{grid-template-rows:1fr auto auto auto auto 1fr}
- .timer-home:not(.classic) .display{grid-row:1/7}
- .timer-home:not(.classic) .console:before{content:"";grid-column:2;grid-row:1}
- .timer-home:not(.classic) .display h1{margin-top:1px}
- .timer-home:not(.classic) .page{max-width:670px}
+.timer-home:not(.classic) .header-inner,
+.timer-home:not(.classic) .page{
+  max-width:620px;width:100%;padding-inline:var(--edge);
+}
+.timer-home:not(.classic) .page,
+.timer-home:not(.classic) .timer-panel,
+.timer-home:not(.classic) .clock-area,
+.timer-home:not(.classic) .console,
+.timer-home:not(.classic) .clock{
+  display:flex;flex-direction:column;align-items:stretch;flex:1 0 auto;min-width:0;
+}
+.timer-home:not(.classic) .page{min-height:0;padding-block:0 clamp(6px,1.6dvh,18px)}
+.timer-home:not(.classic) .header-inner{height:clamp(54px,8dvh,82px);min-height:54px}
+.timer-home:not(.classic) .display{
+  flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  --lip:clamp(6px,1.9vw,10px);--curve:clamp(26px,7vw,38px);
+  border-width:var(--lip);border-radius:var(--curve);
+}
+.timer-home:not(.classic) .display:after{border-radius:calc(var(--curve) - var(--lip))}
+.timer-home:not(.classic) .display h1{margin:clamp(8px,3dvh,32px) auto 8px}
+.timer-home:not(.classic) #choose-action{font-size:clamp(18px,5vw,24px)}
+.timer-home:not(.classic) .display .time{font-size:22.6cqw;margin-block:auto}
+.timer-home:not(.classic) .display .time.long{font-size:14.5cqw}
+#chef{overflow:hidden;display:flex;justify-content:center;margin-top:12px;flex:none}
+#chef canvas{flex:none}
+.timer-home:not(.classic) #scale{margin:clamp(12px,3.4dvh,32px) auto clamp(8px,2dvh,24px)}
+.timer-home:not(.classic) .clock-actions{margin-inline:0}
+.timer-home:not(.classic) .console .clock-actions button:is(#main-action,#extend,#another,#manage){height:clamp(50px,7.6dvh,72px)}
+.timer-home:not(.classic) #meal-open{margin-top:clamp(6px,1.6dvh,18px);color:#274749}
+.timer-home:not(.classic) #next,.timer-home:not(.classic) #quick-alert{color:var(--ink);margin-top:6px}
+.timer-home:not(.classic) .settings-trigger:hover{background:#ffffff40}
+.timer-home:not(.classic) #taste{margin-top:12px}
+.timer-home:not(.classic) #shared-timer{margin:0 0 12px}
+@media(max-height:680px){
+ .timer-home:not(.classic) .display h1{margin:6px auto 2px}
+ .timer-home:not(.classic) #scale{margin-block:10px 5px}
+ .timer-home:not(.classic) #chef{margin-top:6px}
+ .timer-home:not(.classic) #meal-open{margin-top:5px}
+ .timer-home:not(.classic) .clock .progress-track{margin-block:31px}
+}
+/* A short, wide screen keeps controls beside the pixel scene. */
+@media(orientation:landscape) and (min-width:540px){
+ .timer-home:not(.classic) .header-inner,.timer-home:not(.classic) .page{max-width:1400px}
+ .timer-home:not(.classic) .clock-area{
+   display:grid;grid-template-columns:minmax(0,min(1.07 * var(--usable),60%,100% - 252px)) minmax(228px,1fr);
+   grid-template-rows:1fr repeat(9,auto) 1fr;column-gap:clamp(12px,2.4vw,36px);align-items:center;
+ }
+ .timer-home:not(.classic) .console,.timer-home:not(.classic) .clock{display:contents}
+ .timer-home:not(.classic) .display{grid-area:1/1/-1/2;align-self:stretch}
+ .timer-home:not(.classic) .clock-area:before{content:"";grid-area:1/2}
+ .timer-home:not(.classic) .clock-area :is(#scale,#times,#reason,.progress-track,.clock-actions,#next,#taste,#meal-open,#quick-alert){grid-column:2}
+ .timer-home:not(.classic) .display .time{font-size:min(21cqw,18dvh)}
+ .timer-home:not(.classic) .display .time.long{font-size:min(14cqw,14dvh)}
+ .timer-home:not(.classic) .display h1{margin-block:6px 0}
+ .timer-home:not(.classic) #chef{margin-top:4px}
+ .timer-home:not(.classic) .header-inner{height:clamp(48px,9dvh,76px);min-height:48px}
+ .timer-home:not(.classic) .clock-actions{gap:5px}
+ .timer-home:not(.classic) .console .clock-actions button:is(#main-action,#extend,#another,#manage){padding-inline:6px;gap:6px}
+}
+
+@media(max-height:330px) and (min-width:540px){
+ .timer-home:not(.classic) .display h1{margin-top:0}
+ .timer-home:not(.classic) .display .time{font-size:15dvh}
+ .timer-home:not(.classic) #choose-action{font-size:18px}
+ .timer-home:not(.classic) #chef{margin-top:0}
+ .classic .console .clock-actions{margin-top:8px}
+ .classic #meal-open{margin-top:2px}
 }

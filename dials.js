@@ -23,6 +23,7 @@ function dial(timer){
 }
 export function mountDials(){
   document.body.classList.add('classic');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content','#f6f5f0');
   const el=id=>document.getElementById(id);
   el('chef').hidden=true;
   const pair=document.createElement('div');

@@ -1,6 +1,7 @@
 // One low-resolution scene. The real timer owns all time and progress.
 const pad=document.getElementById('chef');
 const ctx=pad.querySelector('canvas').getContext('2d');
+const tall=matchMedia('(max-aspect-ratio: 1/2)');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const labels={ko:'고양이 쓰다듬기',en:'Pet the cat',ja:'猫をなでる',es:'Acariciar al gato'};
 const palette={
@@ -60,7 +61,7 @@ const heart=['.rr.rr.','rhhrrrr','rhrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r..
 const plant=['....gg..g...','..g.gmagaa.g','.gaagaaagmag','..bamabbgaa.','g..baaagab..','gma.gabgaaa.','.gabgbag..g.','..gbggag....','...xxxxxx...','..xllllllx..','..xuuuuuux..','...xlbbbx...','...xlbbbx...','....xxxx....'];
 let phase,level,recipe,frame=0,pet=0,combo=0,lastTap=-Infinity,loop;
 
-function dusk(){
+function dusk(inset){
   for(const [y,color] of [[0,'#192845'],[6,'#1d3053'],[12,'#253c65'],[17,'#304f7a'],[21,'#44628d'],[24,'#866f90'],[26,'#dc8e8e'],[29,'#ffb16d']])box(0,y,120,42-y,color);
   for(const [x,y] of [[4,7],[28,15],[9,18],[86,10],[74,6],[111,15],[101,3],[37,4],[52,1],[15,3]])box(x,y,1,1,'u');
   for(const [x,y] of [[22,8],[94,16],[108,6]])sprite(x,y,['.u.','uwu','.u.']);
@@ -78,7 +79,7 @@ function dusk(){
   box(0,37,120,1,'x');box(0,38,120,1,'#ffcf8b');
   box(0,39,120,4,'#c67c58');box(0,43,120,3,'#74434a');
   for(let x=0;x<120;x+=12){box(x,40,6,1,'#db9563');box(x+7,44,3,1,'#58354a');}
-  sprite(7,25,plant);sprite(103,25,plant);
+  sprite(7+inset,25,plant);sprite(103-inset,25,plant);
 }
 function kitten(hop,love){
   const x=36,y=14-hop;
@@ -117,7 +118,11 @@ function paint(){
   if(!ctx)return;
   const active=phase==='running',done=phase==='done';
   const hop=reduced.matches?0:pet>0?[0,1,3,4,2][pet-1]:active&&frame%6<3?1:0;
-  dusk();kitten(hop,pet||done);cooking(active,done);
+  // A narrower frame magnifies the cooking scene on tall screens.
+  const inset=tall.matches?14:0;
+  if(ctx.canvas.width!==120-2*inset)ctx.canvas.width=120-2*inset;
+  ctx.setTransform(1,0,0,1,-inset,0);
+  dusk(inset);kitten(hop,pet||done);cooking(active,done);
   if(pet){
     for(let i=0;i<combo;i++)sprite(45+(2*i-combo+1)*9,3,heart);
   }else if(done){
@@ -146,6 +151,7 @@ pad.onclick=()=>{
 };
 document.addEventListener('visibilitychange',animate);
 reduced.addEventListener?.('change',animate);
+tall.addEventListener?.('change',paint);
 export function showChef(state,ratio,language,preset){
   const label=labels[language]||labels.en;
   if(pad.getAttribute('aria-label')!==label)pad.setAttribute('aria-label',label);

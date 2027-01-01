@@ -92,15 +92,17 @@ export function mountDials(sound){
   pair.innerHTML='<div id="local" role="img">'+dial(false)+'</div><div id="countdown">'+dial(true)+'</div>';
   el('time').before(pair);
   const hint=document.createElement('p');
+  // Keep exact seconds and dial instructions available to assistive technology.
+  el('time').className='sr-only';
   hint.id='dial-help';
-  const readout=document.createElement('div');
-  readout.className='readout';
-  el('time').before(readout);
+  hint.className='sr-only';
+  const trim=document.createElement('div');
+  trim.className='trim-keys';
   const minus=document.createElement('button'),plus=document.createElement('button');
   minus.id='less-time';plus.id='more-time';
   minus.textContent='−';plus.textContent='+';
-  readout.append(minus,el('time'),plus);
-  readout.after(hint);
+  trim.append(minus,plus);
+  el('time').after(hint,trim);
   const scale=el('scale'),slider=el('duration');
   el('countdown').append(scale);
   slider.setAttribute('aria-describedby','dial-help');
@@ -163,14 +165,14 @@ export function mountDials(sound){
     rotate('grip',degrees);
     const length=2*Math.PI*97;
     el('minute-arc').setAttribute('stroke-dasharray',(length*degrees/360)+' '+length);
-    minus.hidden=plus.hidden=state!=='ready';
+    trim.hidden=state!=='ready';
     minus.disabled=seconds<=+slider.min;
     plus.disabled=seconds>=+slider.max;
     minus.setAttribute('aria-label',text[5]);
     plus.setAttribute('aria-label',text[6]);
     if(el('countdown').dataset.hours!==String(hours)){
       el('countdown').dataset.hours=String(hours);
-      el('countdown').querySelectorAll('text').forEach((n,i)=>n.textContent=(i||6)*(hours?4:10));
+      el('countdown').querySelectorAll('text').forEach((n,i)=>n.textContent=hours?(i?i*4:"24h"):(i||6)*10);
     }
     hint.textContent=state==='ready'?text[1]:(state==='waiting'?text[3]:state==='running'?text[2]:el('clock-state').textContent)+(hours?' · '+text[4]:'');
   };

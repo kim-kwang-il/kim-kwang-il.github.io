@@ -1,4 +1,4 @@
-import {mountDials} from './dials.js?v=23';
+import {mountDials} from './dials.js?v=24';
 import {showChef} from './pixel.js';
 import {createChime} from './chime.js?v=23';
 import {mealDate,localMinute,plan,mealTimers,learn} from './kitchen.js';

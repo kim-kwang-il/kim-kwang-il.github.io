@@ -54,7 +54,9 @@
   --extra:calc(var(--note,0px) + var(--upcoming,0px));
   --diameter:min((100cqw - 2 * var(--edge) - var(--separation)) / 2,
                  max(140px,100cqh - 2 * var(--edge) - var(--key) - var(--below) - var(--extra)));
-  max-width:none;width:100%;min-height:100cqh;padding:var(--edge);align-content:center
+  max-width:none;width:100%;min-height:100cqh;padding:var(--edge);align-content:start;
+  /* Feedback appears after the keys without recentering them. */
+  padding-top:max(var(--edge),(100cqh - var(--diameter) - var(--below) - var(--key) - var(--extra)) / 2)
 }
 .classic .page:has(#reason:not([hidden])){--note:62px}
 .classic .page:has(#next:not([hidden])){--upcoming:50px}

@@ -1,0 +1,112 @@
+@font-face{font-family:Pantry;src:url(data:font/woff2;base64,d09GMgABAAAAAAKkAAoAAAAAFZwAAAJXAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAANAqkYKARATYCJAMwCxoABCAFgR8HgRIbfxIQjJQudwRBPK395t0uKl7NNXrDG6XxqxCKhywayecGY/NS1tT//j7VbOdNKODLTrF4doV9wfjSCp3/3s1uXdbxYsGL5VANC1Kk9y1iUIPmNlRfLCH6uh0qoREivxGlquUMBzRD1YK3ykNaNqXqk1qvGvzRXiOsAP+ukF2tvEijEaDUNIFs0zSfWfD/2nAHIBjkDhyfwKkBANAAQDZRZJJKEtlkEkk+mTjroY/2xA231p55kRuv2aN0Djeb2PMPE8Hrdo52EsNGcGQgdWxg3pEBw6rdpK1z783A4bSPQOCYtY+ai+Wb1zfyI1B7ElciX3vRbpZCc1R569Y+fynAcw6LaLft23Q/qv12pK41huGGIbSjG+2fc/c7HhwcdCSmLWOUg9LAIr/+XMlZHO0uCb6MtpNg3nvaua/7MQqnhsCEgbkdPiuXNfNx+v0WeKSQw6uhWBwTfw4PJ//A+S0x3oHI1+ug/vbOBjzuQSKQW7I7GtC6aZDkRY5N/ghCvm3NfPPrKhrDum9E+njUPRIMKtS9hd8yWtyKXY/qclt8L2ibX+nn6bc296Ypugz1pHWRTrm9GfIq/3dW6hPgY8CzjsweQCk/9QYLjEnqPxW5BwwwoPwQP2135Qq1zADhvS96ICj7U6S8eiIfhqoMQIYjjQi3giMIcQMnHL93xBMPFKJdENwJE9qGCUlfORJOQfPI4vrqzt/StU4/o/Z3aGaERdZZZYdWJphig3lGUO7LaNzBYOjn7iCGKNHiII7iJM7iIq7iJu5OG4sz2dkGCUIwgkJjsLjOAwAAAA==) format('woff2');font-display:swap}
+.timer-home{
+  --canvas:#f4f6ef;--ink:#162f39;--muted:#4b6366;--line:#cbd8d3;--soft:#edf4f0;
+  --accent:#156159;--accent-hover:#104942;--selected:#dff5ea;
+  --sky:#192845;--shell:#a5dacf;--lemon:#ffda65;
+}
+html:has(.timer-home){background:#f4f6ef}
+.timer-home .header-inner{height:72px;max-width:870px;padding-inline:clamp(16px,4vw,32px);gap:8px}
+.timer-home .brand{min-height:44px;letter-spacing:-.055em}
+.brand-icon{width:23px;height:23px}
+.brand-icon svg{display:none}
+.brand-icon:before{content:"";width:22px;height:22px;background:currentColor;clip-path:polygon(27% 0,73% 0,73% 9%,91% 9%,91% 27%,100% 27%,100% 73%,91% 73%,91% 91%,73% 91%,73% 100%,27% 100%,27% 91%,9% 91%,9% 73%,0 73%,0 27%,9% 27%,9% 9%,27% 9%)}
+.brand-icon:after{position:absolute;content:"";width:5px;height:7px;border:solid var(--canvas);border-width:0 0 3px 3px;transform:translate(1px,-1px)}
+.timer-home .page{max-width:476px;min-height:calc(100svh - 72px);padding:16px 20px 6svh;grid-template-columns:minmax(0,1fr)}
+.console{
+  background:linear-gradient(155deg,#bce8db,var(--shell) 50%,#8ac6bd);
+  padding:15px 15px 23px;border:1px solid #6ba39b;border-radius:36px;
+  box-shadow:inset 0 3px 1px #f1fffa9e,inset 0 -3px 2px #65a8a28c,0 5px #639d97,0 6px #527e79,0 15px 18px -9px #203e3952,0 28px 52px -20px #24443c2b
+}
+.display{
+  width:100%;overflow:hidden;background:var(--sky);border:6px solid #203a46;border-radius:25px;
+  box-shadow:0 2px 1px #e4fff1bd,0 -2px 1px #4c8e8c,inset 0 0 0 3px #111c30;
+  color:#fff9de;container-type:inline-size;isolation:isolate;position:relative
+}
+.display:after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;box-shadow:inset 0 0 0 3px #0c192d,inset 0 6px 6px #0c152d80}
+.display h1{display:flex;justify-content:center;min-width:0;margin:9px auto 5px;max-width:100%;padding-inline:14px}
+#choose-action{min-width:0;max-width:100%;min-height:44px;font-weight:600;font-size:18px;color:#b0e7dc;gap:7px;line-height:1.25}
+#choose-action svg{flex:none;width:14px}
+#clock-label{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.display :focus-visible{outline-color:var(--lemon);outline-offset:-2px}
+.display .time{font:400 min(16vw,74px)/1.12 Pantry,var(--mono);font-size:21cqw;letter-spacing:0;color:#fff0b7;padding:0;text-shadow:0 3px #ba7854}
+.display .time.long{font-size:min(9vw,42px);font-size:14cqw}
+#chef{display:block;width:100%;padding:0;border:0;background:none;margin-top:10px;touch-action:manipulation}
+#chef canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+#scale,.console .progress-track{width:93%}
+#scale{height:58px;margin:18px auto 14px}
+#ticks i{top:8px;padding-top:23px;font:600 14px "Plex Sans";color:#355a5c}
+#ticks i:before{height:11px;background:#4a7b7c;width:2px}
+#ticks i:not(:empty):before{height:18px;background:#254e54}
+#scale:after{height:28px;top:1px;background:#193c44;width:4px}
+#ticks .needle{color:#132e37;font-weight:700}
+#ticks{mask-image:linear-gradient(90deg,transparent,#111 12% 88%,transparent)}
+.console .clock .progress-track{border-radius:3px;background:#538886;overflow:hidden;height:10px;margin:40px auto;position:relative}
+.console .progress-track:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to right,transparent 0 calc(5% - 2px),var(--shell) calc(5% - 2px) 5%)}
+.console .progress-fill{border-radius:0;background:#173e47}
+.console .clock[data-state=done]{margin-bottom:22px}
+.clock[data-state=done] .progress-track{display:none}
+.console #times{color:var(--ink);margin:12px auto 0}
+#times:not([hidden])+.progress-track{margin:8px auto 22px}
+.console #starts{color:var(--ink)}
+.console #times:has(#starts:not(:empty)){padding:0;border:none;margin:16px auto}
+.console .clock-actions{display:flex;flex-wrap:nowrap;gap:10px;margin:0 5px;background:#497a79;padding:5px 5px 10px;border-radius:20px;box-shadow:inset 0 2px 4px #274b50ad,0 2px #ccf9e8}
+.console .clock-actions button:is(#main-action,#manage,#extend,#another){
+  border:1px solid #345252;height:54px;min-width:0;padding:0 12px;
+  border-radius:15px;color:var(--ink);background:#daeee5;font-weight:700;
+  box-shadow:inset 0 3px 0 #ffffff96,0 5px #8aaea9,0 6px 0 #243e44;
+  transition:transform .09s,box-shadow .09s;white-space:nowrap;gap:9px
+}
+.console .clock-actions button:is(#main-action,#manage){background:var(--lemon);flex:1;font-size:18px;box-shadow:inset 0 3px #fff0b0,0 5px #bf8e3f,0 6px #203a46}
+.console .clock-actions button:is(#extend,#another){flex:none}
+.console .clock-actions #another{width:54px}
+.console .clock-actions button:hover{filter:brightness(1.04)}
+.console .clock-actions button:is(#main-action,#manage,#extend,#another):active{transform:translateY(4px);box-shadow:inset 0 2px #ffffff57,0 1px #476164}
+.console .clock-actions button:focus-visible{outline:3px solid #132638;outline-offset:1px}
+#meal-open{margin:26px auto 0;font-size:15px;font-weight:600;display:flex;align-items:center;gap:9px}
+#meal-open:before{content:"";width:16px;height:16px;background:currentColor;clip-path:polygon(0 0,13% 0,13% 37%,25% 37%,25% 0,37% 0,37% 37%,50% 37%,50% 0,62% 0,62% 50%,44% 50%,44% 100%,19% 100%,19% 50%,0 50%,0 0,75% 0,75% 62%,87% 62%,87% 100%,100% 100%,100% 0,87% 0,87% 12%,75% 12%,75% 0)}
+#next{max-width:100%;min-height:44px}
+#reason,#reason button{color:var(--ink)}
+#taste{margin:16px auto 0}
+.timer-home dialog{border-radius:20px;max-height:92svh;overflow:auto}
+.timer-home dialog .icon-button,.timer-home dialog .text-button,.timer-home dialog .secondary-button,.timer-home dialog .primary-button,.timer-home dialog .clear-button,#votes button,summary{min-height:44px}
+.timer-home dialog .icon-button{min-width:44px}
+.timer-home dialog input{font-size:16px;min-height:44px}
+.timer-home dialog .timer-card{grid-template-columns:minmax(0,1fr) auto}
+#picker-dialog .preset-duration{overflow-wrap:anywhere;max-width:100%}
+.form-error,#timeline.invalid{color:#ad311c}
+@media(max-width:380px){
+ .timer-home .page{padding-inline:12px}
+ .timer-home dialog{padding:16px}
+ .console{padding:12px 12px 18px;border-radius:30px}
+ .console .clock-actions{gap:6px;margin:0}
+ .console .clock-actions button:is(#main-action,#manage,#extend,#another){padding:0 7px;font-size:16px;gap:6px}
+ .console .clock-actions button#another{width:46px;font-size:24px}
+}
+@media(max-height:700px){
+ .timer-home .header-inner{height:60px;min-height:60px}
+ .timer-home .page{min-height:calc(100svh - 60px);padding-block:8px 12px;max-width:408px}
+ .display h1{margin:4px auto 0}
+ #scale{margin:12px auto 6px}
+ .console .clock .progress-track{margin:33px auto}
+ #meal-open{margin-top:16px}
+}
+@media(max-height:500px) and (min-width:570px){
+ .timer-home .page{max-width:740px;padding:2px 16px 8px}
+ .console{display:grid;grid-template-columns:48% 1fr;column-gap:16px;align-items:center;padding:12px}
+ .console .clock{display:contents}
+ .display{grid-column:1;grid-row:1/6}
+ .console .clock-actions,#scale,#times,.console .progress-track,#reason{grid-column:2}
+ .display .time{font-size:16cqw}
+ .display .time.long{font-size:13cqw}
+ #chef{margin-top:2px}
+ #meal-open{margin-top:6px}
+}
+.brand-icon{position:relative}
+.brand-icon:after{left:8px;top:6px}
+@media(max-height:500px) and (min-width:570px){
+ .timer-home:not(.classic) .console{grid-template-rows:1fr auto auto auto auto 1fr}
+ .timer-home:not(.classic) .display{grid-row:1/7}
+ .timer-home:not(.classic) .console:before{content:"";grid-column:2;grid-row:1}
+ .timer-home:not(.classic) .display h1{margin-top:1px}
+ .timer-home:not(.classic) .page{max-width:670px}
+}

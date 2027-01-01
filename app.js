@@ -1,3 +1,5 @@
+import {mountDials} from './dials.js';
+import {showChef} from './pixel.js';
 import {createChime} from './chime.js?v=19';
 import {mealDate,localMinute,plan,mealTimers,learn} from './kitchen.js';
 import {track,initMetrics} from './metrics.js';
@@ -179,22 +181,25 @@ function scale(seconds){
     if(n<1||n>120)continue;
     const mark=document.createElement('i');
     mark.style.left=(50+i*2.5)+'%';
-    if(n%10===0)mark.textContent=n/2;
+    if(n%10===0&&Math.abs(i)<19)mark.textContent=n/2;
     if(!i)mark.className='needle';
     ticks.append(mark);
   }
 }
-let drag;
-$('scale').addEventListener('pointerdown',e=>{
-  e.preventDefault();slider.focus();$('scale').setPointerCapture(e.pointerId);
-  drag={x:e.clientX,start:Number(slider.value)};
-});
-$('scale').onpointermove=e=>{
-  if(!drag)return;
-  slider.value=drag.start+Math.round((drag.x-e.clientX)/(slider.clientWidth*.025))*30;
-  slider.oninput();
-};
-$('scale').onlostpointercapture=()=>drag=null;
+const showDials=new URLSearchParams(location.search).get('theme')==='classic'?mountDials():null;
+if(!showDials){
+  let drag;
+  $('scale').addEventListener('pointerdown',e=>{
+    e.preventDefault();slider.focus();$('scale').setPointerCapture(e.pointerId);
+    drag={x:e.clientX,start:Number(slider.value)};
+  });
+  $('scale').onpointermove=e=>{
+    if(!drag)return;
+    slider.value=drag.start+Math.round((drag.x-e.clientX)/(slider.clientWidth*.025))*30;
+    slider.oninput();
+  };
+  $('scale').onlostpointercapture=()=>drag=null;
+}
 function renderPresets() {
   const ids=group==='kitchen'?['pasta','tea','eggs','rice']:['focus','cooking','break','laundry'];
   $('kitchen-tab').setAttribute('aria-pressed',String(group==='kitchen'));
@@ -264,6 +269,9 @@ function renderClock() {
   $('clock-label').textContent=t?(waiting(t)?tr('until')+' · ':'')+labelFor(t):tr(p.id);
   $('main-action').hidden=waiting(t);
   $('clock').dataset.state=t?t.status:'ready';
+  const faceState=waiting(t)?'waiting':$('clock').dataset.state;
+  if(showDials)showDials(faceState,ms,language);
+  else showChef(faceState,ms/duration,language,t?t.presetId:p.id);
   $('scale').hidden=!!t;
   $('ring').parentElement.hidden=!t||waiting(t);
   $('extend').hidden=!t||waiting(t)||t.status==='done'||duration>86370000;

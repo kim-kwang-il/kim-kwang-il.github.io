@@ -41,7 +41,7 @@
   --key:clamp(48px,13cqh,62px);
   --below:clamp(14px,4cqh,36px);
   --separation:clamp(18px,6cqw,96px);
-  --extra:calc(var(--note,0px) + var(--upcoming,0px));
+  --extra:var(--note,0px);
   --diameter:min((100cqw - 2 * var(--edge) - var(--separation)) / 2,
                  max(140px,100cqh - 2 * var(--edge) - var(--key) - var(--below) - var(--extra)));
   max-width:none;width:100%;min-height:100cqh;padding:var(--edge);align-content:start;
@@ -49,7 +49,6 @@
   padding-top:max(var(--edge),(100cqh - var(--diameter) - var(--below) - var(--key) - var(--extra)) / 2)
 }
 .classic .page:has(#reason:not([hidden])){--note:62px}
-.classic .page:has(#next:not([hidden])){--upcoming:50px}
 .classic .twins{
   display:grid;grid-template-columns:repeat(2,var(--diameter));gap:var(--separation);
   justify-content:center;width:100%
@@ -81,12 +80,11 @@
 .classic #choose-action{font-size:clamp(16px,2cqw,18px);gap:6px;font-weight:500}
 .classic #more-action{grid-column:3;width:52px}
 .classic :is(#choose-action,#more-action):active{opacity:.55}
-.classic .console .clock-actions button:is(#main-action,#manage,#another){
+.classic .console .clock-actions button#main-action{
   width:100%;min-width:0;height:var(--key);font-size:clamp(15px,2.1cqw,18px);
   border:0;background:var(--ink);color:#fff;border-radius:12px;box-shadow:none;
   padding:0 6px;white-space:normal;line-height:1.15
 }
-.classic .console #main-action:not([hidden]) ~ #another{display:none}
 .classic #main-action svg{display:none}
 .classic #more-dialog{width:min(320px,90vmax);padding:10px 18px 14px;border-radius:18px;background:var(--canvas)}
 .classic #more-dialog .dialog-heading{margin:0 0 6px;padding-left:8px}
@@ -96,7 +94,6 @@
   margin:0;padding:6px 10px;background:none;border:0;border-radius:8px;color:var(--ink);
   font-size:16px;font-weight:500;text-align:left
 }
-.classic #more-dialog #count{position:static;background:none;color:var(--muted);font-size:15px}
 .classic .trim-keys,.classic #more-dialog #extend{
   display:flex;align-items:center;justify-content:space-between;border-radius:10px;background:#e9e8e0;margin-bottom:6px
 }
@@ -106,8 +103,8 @@
 .classic .trim-keys button:disabled{opacity:.35}
 .classic #more-dialog button:enabled:is(:hover,:active){background:#deddd4}
 .classic #more-dialog button:focus-visible{outline-offset:-2px}
-.classic #next,.classic #reason,.classic #taste{margin-top:6px;max-width:100%;overflow-wrap:anywhere}
-.classic #times,.classic #next{flex-wrap:wrap;justify-content:center;gap:4px}
+.classic #reason,.classic #taste{margin-top:6px;max-width:100%;overflow-wrap:anywhere}
+.classic #times{flex-wrap:wrap;justify-content:center;gap:4px}
 .classic #shared-timer{margin:4px 0 8px;padding:8px;overflow-wrap:anywhere}
 /* Stationary socket, movable key. Keep the native button's full hit area. */
 .classic .classic-stage .console .clock-actions button#main-action{

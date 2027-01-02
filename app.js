@@ -1,12 +1,12 @@
-import {mountDials} from './dials.js?v=27';
-import {showChef} from './pixel.js';
+import {mountDials} from './dials.js?v=28';
+import {showChef,presetIcon} from './pixel.js?v=28';
 import {createChime} from './chime.js?v=23';
 import {mealDate,localMinute,plan,mealTimers,learn} from './kitchen.js';
 import {track,initMetrics} from './metrics.js';
 import {shareURL,parseShare} from './share.js';
-import {initCommerce} from './commerce.js';
-import {messages} from './i18n.js?v=18';
-import {extendTimer,MAX_TIMERS,validDuration,validTimer,remaining,createTimer,reconcile,pauseTimer,resumeTimer,resetTimer,restartTimer,formatTime} from './timer.js';
+import {initCommerce} from './commerce.js?v=28';
+import {messages} from './i18n.js?v=28';
+import {extendTimer,MAX_TIMERS,validDuration,validTimer,remaining,createTimer,reconcile,pauseTimer,resumeTimer,restartTimer,formatTime} from './timer.js';
 
 const $ = id => document.getElementById(id);
 const presets = [{id:'pasta',minutes:10},{id:'tea',minutes:3},{id:'eggs',minutes:8},{id:'rice',minutes:20},{id:'focus',minutes:25},{id:'cooking',minutes:10},{id:'break',minutes:5},{id:'laundry',minutes:45}];
@@ -21,12 +21,10 @@ const paths = {
   laundry:'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="14" r="5"/><path d="M8 6h1m3 0h4M8 14q2-2 4 0t4 0"/>',
   play:'<path d="m8 5 11 7-11 7z"/>',pause:'<path d="M8 5v14m8-14v14"/>',
   reset:'<path fill="none" d="M3.5 10a8.5 8.5 0 1 1 1.1 6.7M3.5 4.5V10H9"/>',
-  remove:'<path d="M4 7h16M9 7V4h6v3m3 0-1 14H7L6 7m4 4v6m4-6v6"/>',
-  plus:'<path d="M12 5v14M5 12h14"/>',
+  stop:'<path d="M6 6l12 12M18 6 6 18"/>',
   sound:'<path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
   mute:'<path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/>',
   bell:'<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M9 21h6"/>',
-  empty:'<circle cx="12" cy="13" r="8"/><path d="M12 8v5l3 2M9 2h6M5 5l-2 2"/>'
 };
 const icon = key => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+paths[key]+'</svg>';
 const STORAGE = 'daily-timer-v1';
@@ -36,13 +34,16 @@ function readState() {
   try {
     const data=JSON.parse(localStorage.getItem(STORAGE) || '{}');
     language=Object.hasOwn(messages,data.language) ? data.language : 'en';
+    draft=presets.some(p=>p.id===data.preset)?data.preset:'pasta';
     sound=typeof data.sound==='boolean' ? data.sound : true;
     timers=Array.isArray(data.timers) ? data.timers.filter(validTimer).slice(0,MAX_TIMERS) : [];
     timers=reconcile(timers).timers;
+    selected=(timers.find(t=>t.id===data.selected&&t.status!=='done')||
+      timers.find(t=>t.status!=='done')||timers.find(t=>t.id===data.selected))?.id??null;
   } catch {language='en';sound=true;timers=[];}
 }
 function save() {
-  try {localStorage.setItem(STORAGE,JSON.stringify({language,sound,timers}));} catch {}
+  try {localStorage.setItem(STORAGE,JSON.stringify({language,sound,timers,selected,preset:draft}));} catch {}
 }
 function toast(message) {
   (document.querySelector('dialog[open]')||document.body).append($('toast'));
@@ -64,8 +65,6 @@ function localize() {
   $('settings-close').setAttribute('aria-label',tr('close'));
   $('language').value=language;$('language').setAttribute('aria-label',tr('language'));
   $('close-dialog').setAttribute('aria-label',tr('close'));
-  $('custom-action').innerHTML=icon('plus');
-  $('custom-action').append(document.createTextNode(tr('newTimer')));
   renderSound();renderNotifications();
   document.dispatchEvent(new Event('daily-language'));
 }
@@ -117,7 +116,7 @@ function feedback(){
       b.onclick=()=>{
         const {next,count}=learn(records,t.presetId,t.durationMs,key);
         records=[{key:t.presetId,ms:t.durationMs,next,count,at:Date.now(),vote:key},...records].slice(0,50);
-        timers=timers.filter(x=>x.id!==t.id);draft=t.presetId;selected=null;save();saveRecords();track('feedback_saved');toast(tr('nextTime')+' · '+formatTime(next));
+        timers=timers.filter(x=>x.status!=='done');draft=t.presetId;selected=timers[0]?.id??null;save();saveRecords();track('feedback_saved');toast(tr('nextTime')+' · '+formatTime(next));
       };$('votes').append(b);
     }
   }
@@ -138,7 +137,7 @@ function preview(){
   const result=plan(rows,new Date($('serve').value).getTime());
   const box=$('timeline');box.replaceChildren();
   $('add-dish').disabled=rows.length>=MAX_TIMERS;
-  if(rows.length+timers.length>MAX_TIMERS){line(box,tr('limit'));return null;}
+  if(rows.length>MAX_TIMERS){line(box,tr('limit'));return null;}
   if(!result){line(box,rows.length<2?tr('addDish'):tr('late'));return null;}
   for(const d of result)line(box,new Date(d.start).toLocaleString(language,{weekday:'short',hour:'2-digit',minute:'2-digit'})+' · '+d.name);
   return result;
@@ -157,21 +156,21 @@ $('add-dish').onclick=()=>addDish();
 $('meal-form').oninput=preview;
 $('meal-form').onsubmit=e=>{
   e.preventDefault();const result=preview();if(!result)return;
+  if(!allowChange(()=>$('meal-form').querySelector('.dialog-submit').click()))return;
   unlockAudio();const batch=mealTimers(result);
   for(const t of batch){
     const match=presets.slice(0,4).find(p=>tr(p.id)===t.label);
+    t.meal=true;
     if(match)t.presetId=match.id;
   }
-  timers.unshift(...batch);selected=batch[0].id;
-  save();track('meal_scheduled');if(guidedMeal)track('guide_started');$('meal-dialog').close();render();$('queue-dialog').showModal();
+  timers=batch;selected=batch[0].id;
+  save();track('meal_scheduled');if(guidedMeal)track('guide_started');$('meal-dialog').close();render();
 };
 
 $('original').onclick=()=>{adjusted=presets.find(p=>p.id===draft).minutes*60000;renderClock();};
 const slider=$('duration');
 slider.oninput=()=>{adjusted=Number(slider.value)*1000;renderClock();};
 $('extend').onclick=()=>{const t=current();if(t)changeTimer(t.id,x=>extendTimer(x));};
-$('another').onclick=()=>$('picker-dialog').showModal();
-$('next').onclick=()=>$('queue-dialog').showModal();
 function scale(seconds){
   if(slider.dataset.seconds===String(seconds))return;
   slider.dataset.seconds=seconds;slider.value=seconds;
@@ -209,55 +208,54 @@ function renderPresets() {
   document.querySelector('.preset-hint').textContent=tr(group==='kitchen'?'exampleHint':'everydayHint');
   const box=$('presets');box.replaceChildren();
   for (const p of presets.filter(p=>ids.includes(p.id))) {
-    const b=document.createElement('button');b.type='button';b.className='preset'+(!selected && draft===p.id?' selected':'');
-    b.setAttribute('aria-pressed',String(!selected && draft===p.id));
-    b.innerHTML=icon(p.id)+'<span class="preset-name"></span><span class="preset-duration"></span>';
+    const chosen=(current()?.presetId||current()?.art||(!selected&&draft))===p.id;
+    const b=document.createElement('button');b.type='button';b.className='preset'+(chosen?' selected':'');
+    b.setAttribute('aria-pressed',String(chosen));
+    b.innerHTML=(showDials?icon(p.id):'')+'<span class="preset-name"></span><span class="preset-duration"></span>';
+    if(!showDials)b.prepend(presetIcon(p.id));
     b.querySelector('.preset-duration').textContent=(preferred(p)===p.minutes*60000?p.minutes+' '+tr('minUnit'):tr('personal')+' '+formatTime(preferred(p)));
     b.setAttribute('aria-label',tr(p.id)+' · '+(preferred(p)===p.minutes*60000?p.minutes+' '+tr('minUnit'):tr('personal')+' '+formatTime(preferred(p))));
     b.querySelector('.preset-name').textContent=tr(p.id);
-    b.onclick=()=>{adjusted=null;selected=null;draft=p.id;$('picker-dialog').close();render();};
+    b.onclick=()=>choosePreset(p.id);
     box.append(b);
   }
 }
-function actionButton(key,shape,fn) {
-  const b=document.createElement('button');b.type='button';b.innerHTML=icon(shape);
-  b.title=tr(key);b.setAttribute('aria-label',tr(key));
-  b.onclick=()=>{unlockAudio();fn();};return b;
+// A manual timer replaces the current session. A meal owns its related alarms.
+const liveTimers=()=>timers.filter(t=>t.status!=='done');
+const activeMeal=t=>t&&t.status!=='done'&&(t.meal||waiting(t));
+let confirmed=false;
+function allowChange(retry,stop=false){
+  const active=liveTimers();
+  if(!active.length||confirmed)return true;
+  const dialog=$('change-dialog');
+  const meal=active.some(activeMeal);
+  const question=meal?'stopPlanAsk':active.length>1?'stopAllAsk':'stopAsk';
+  $('change-title').textContent=tr(question);
+  $('confirm-change').textContent=tr(stop?(meal?'stopPlan':'stopTimer'):'replaceTimer');
+  $('confirm-change').onclick=()=>{
+    dialog.close();
+    const now=liveTimers();
+    if(now.some(t=>!active.some(old=>old.id===t.id)))return;
+    confirmed=true;
+    try{retry();}finally{confirmed=false;}
+  };
+  dialog.showModal();
+  return false;
 }
+$('keep-current').onclick=()=>$('change-dialog').close();
+function choosePreset(id,stop=false){
+  if(!allowChange(()=>choosePreset(id,stop),stop))return;
+  timers=[];selected=null;adjusted=null;draft=id;
+  save();
+  $('picker-dialog').close();
+  render();
+}
+$('stop-action').onclick=()=>choosePreset(current()?.presetId||current()?.art||draft,true);
 function changeTimer(id,fn) {
   timers=timers.map(t=>t.id===id?fn(t):t);save();render();
 }
 function toggleTimer(id) {
   changeTimer(id,t=>t.status==='running'?pauseTimer(t):t.status==='paused'?resumeTimer(t):restartTimer(t));
-}
-function removeTimer(id) {
-  timers=timers.filter(t=>t.id!==id);
-  if(selected===id) selected=null;
-  save();render();
-}
-function renderList() {
-  $('count').textContent=String(timers.length);$('count').hidden=!timers.length;
-  $('queue-action').setAttribute('aria-label',tr('myTimers')+' · '+timers.length);
-  $('clear-done').hidden=!timers.some(t=>t.status==='done');
-  const list=$('timer-list');list.replaceChildren();
-  if (!timers.length) {
-    const empty=document.createElement('div');empty.className='empty-state';
-    empty.innerHTML='<strong></strong><p></p>';
-    empty.querySelector('strong').textContent=tr('emptyTitle');empty.querySelector('p').textContent=tr('emptyHint');
-    list.append(empty);return;
-  }
-  for (const t of timers) {
-    const card=document.createElement('div');card.className='timer-card'+(selected===t.id?' active':'');
-    const title=document.createElement('button');title.type='button';title.className='timer-card-title';title.textContent=labelFor(t);
-    title.onclick=()=>{selected=t.id;$('queue-dialog').close();render();};
-    const time=document.createElement('div');time.className='timer-card-time';time.dataset.timeId=t.id;time.textContent=formatTime(remaining(t));
-    const status=document.createElement('div');status.className='timer-card-status';status.textContent=waiting(t)?tr('until'):tr(t.status==='done'?'finished':t.status);
-    const controls=document.createElement('div');controls.className='timer-controls';
-    if(!waiting(t))controls.append(actionButton(t.status==='running'?'pause':t.status==='paused'?'resume':'restart',t.status==='running'?'pause':'play',()=>toggleTimer(t.id)));
-    if(!waiting(t))controls.append(actionButton('reset','reset',()=>changeTimer(t.id,resetTimer)));
-    controls.append(actionButton('remove','remove',()=>removeTimer(t.id)));
-    card.append(title,time,status,controls);list.append(card);
-  }
 }
 function renderClock() {
   const t=current(), p=presets.find(p=>p.id===draft) || presets[2];
@@ -267,43 +265,38 @@ function renderClock() {
   $('time').classList.toggle('long',formatted.length>5);
   $('clock-state').textContent=tr(t?(t.status==='done'?'finished':t.status):'ready');
   $('clock-label').textContent=t?(waiting(t)?tr('until')+' · ':'')+labelFor(t):tr(p.id);
-  $('main-action').hidden=waiting(t);
+  $('stop-action').hidden=!t||t.status==='done'||activeMeal(t);
   $('clock').dataset.state=t?t.status:'ready';
   const faceState=waiting(t)?'waiting':$('clock').dataset.state;
   if(showDials)showDials(faceState,ms,language);
-  else showChef(faceState,ms/duration,language,t?t.presetId:p.id);
+  else showChef(faceState,ms/duration,language,t?(t.presetId||t.art):p.id);
   $('scale').hidden=!!t;
   $('ring').parentElement.hidden=!t||waiting(t);
-  $('extend').hidden=!t||waiting(t)||t.status==='done'||duration>86370000;
-  $('another').hidden=!t;
-  $('another').setAttribute('aria-label',tr('newTimer'));
+  $('extend').hidden=!t||activeMeal(t)||t.status==='done'||duration>86370000;
   $('choose-action').title=tr('chooseTimer');
   slider.setAttribute('aria-label',tr('editTime'));
   const learned=!t&&adjusted===null&&records.find(r=>r.key===p.id);
   $('reason').hidden=!learned;
   if(learned)$('basis').textContent=learned.count>=3?tr('model').replace('{n}',learned.count):tr('personal');
   if(!t){scale(ms/1000);slider.setAttribute('aria-valuetext',formatted);}
-  const other=timers.filter(x=>x!==t&&x.status!=='paused').sort((a,b)=>remaining(a)-remaining(b))[0];
-  $('next').hidden=!other;
-  if(other)$('next').textContent=(waiting(other)?tr('until')+' · ':'')+labelFor(other)+'  ·  '+(other.status==='done'?tr('finished'):formatTime(remaining(other)))+'  ›';
-
   $('ring').style.width=(100*Math.max(0,Math.min(1,ms/duration)))+'%';
-  const action=t?(t.status==='running'?'pause':t.status==='paused'?'resume':'restart'):'start';
+  const action=activeMeal(t)?'stopPlan':t?(t.status==='running'?'pause':t.status==='paused'?'resume':'restart'):'start';
   const actionKey=action+':'+language;
   if($('main-action').dataset.action!==actionKey) {
     $('main-action').dataset.action=actionKey;
     const face=$('main-keycap')||$('main-action');
-    face.innerHTML=icon(action==='pause'?'pause':action==='restart'?'reset':'play');
+    face.innerHTML=icon(action==='stopPlan'?'stop':action==='pause'?'pause':action==='restart'?'reset':'play');
     face.append(document.createTextNode(tr(action)));
   }
 }
-function render() {renderPresets();renderList();renderClock();feedback();}
-function addTimer(label,ms,presetId) {
-  if (timers.length>=MAX_TIMERS) {toast(tr('limit'));return false;}
+function render() {renderPresets();renderClock();feedback();}
+function addTimer(label,ms,presetId,art) {
   if (!validDuration(ms)) {toast(tr('invalid'));return false;}
   const t=createTimer(label,ms);
-  if(presetId) t.presetId=presetId;
-  timers.unshift(t);selected=t.id;save();render();track('timer_started');return true;
+  const match=presets.find(p=>tr(p.id)===label);
+  if(presetId||match)t.presetId=presetId||match.id;
+  else if(presets.some(p=>p.id===art))t.art=art;
+  timers=[t];selected=t.id;save();render();track('timer_started');return true;
 }
 function tick() {
   let sounded=false;
@@ -317,29 +310,30 @@ function tick() {
   }
   const result=reconcile(timers);
   if(result.finished.length) {
-    timers=result.timers;save();render();
+    timers=result.timers;
+    if(current()?.status==='done')selected=liveTimers()[0]?.id??selected;
+    save();render();
     if(!sounded)chime();
     result.finished.forEach(()=>track('timer_finished'));
     result.finished.forEach(id=>{const t=timers.find(x=>x.id===id);if(t) alertFinished(t);});
   } else {
     renderClock();
-    document.querySelectorAll('[data-time-id]').forEach(el=>{
-      const t=timers.find(x=>x.id===el.dataset.timeId);
-      if(t) el.textContent=formatTime(remaining(t));
-    });
   }
 }
 
 $('main-action').onclick=()=>{
   unlockAudio();const t=current();
-  if(t) toggleTimer(t.id);
+  if(activeMeal(t))choosePreset(t.presetId||draft,true);
+  else if(t){
+    if(t.status==='done'){timers=[t];delete t.meal;}
+    toggleTimer(t.id);
+  }
   else {const p=presets.find(p=>p.id===draft) || presets[2];const learned=adjusted===null&&records.find(r=>r.key===p.id);
     if(addTimer(tr(p.id),durationOf(p),p.id)&&learned)track(learned.count>=3?'model_started':'personal_started');}
 };
 $('test-sound')?.addEventListener('click',chime);
 $('sound-toggle').onclick=()=>{sound=!sound;if(sound)chime();save();renderSound();};
 $('language').onchange=e=>{language=e.target.value in messages?e.target.value:'en';save();localize();render();};
-$('clear-done').onclick=()=>{timers=timers.filter(t=>t.status!=='done');if(!current()) selected=null;save();render();};
 $('notify-action').onclick=async()=>{
   if(!('Notification' in window)) return;
   try {await Notification.requestPermission();} catch {}
@@ -347,7 +341,6 @@ $('notify-action').onclick=async()=>{
 };
 function openCustom(prefill=null, incomingEdit=true) {
   unlockAudio();
-  if(timers.length>=MAX_TIMERS) {toast(tr('limit'));return;}
   editingIncoming=!!prefill && incomingEdit;
   const seconds=prefill ? prefill.duration/1000 : 300;
   $('custom-name').value=prefill?.name || '';
@@ -356,13 +349,14 @@ function openCustom(prefill=null, incomingEdit=true) {
   $('custom-seconds').value=String(seconds%60);
   $('form-error').textContent='';$('custom-dialog').showModal();
 }
-$('choose-action').onclick=()=>$('picker-dialog').showModal();
+$('choose-action').onclick=()=>{
+  const preset=current()?.presetId||current()?.art||draft;
+  switchGroup(presets.slice(0,4).some(p=>p.id===preset)?'kitchen':'everyday');
+  $('picker-dialog').showModal();
+};
 $('picker-close').onclick=()=>$('picker-dialog').close();
-$('queue-action').onclick=()=>$('queue-dialog').showModal();
-$('queue-close').onclick=()=>$('queue-dialog').close();
 $('settings-action').onclick=()=>$('settings-dialog').showModal();
 $('settings-close').onclick=()=>$('settings-dialog').close();
-$('custom-action').onclick=()=>{$('queue-dialog').close();openCustom();};
 $('edit-time').onclick=()=>{
   const t=current(), p=presets.find(p=>p.id===draft);
   $('picker-dialog').close();
@@ -371,7 +365,7 @@ $('edit-time').onclick=()=>{
 };
 function switchGroup(next) {
   if(group===next) return;
-  group=next; adjusted=null; selected=null; draft=next==='kitchen'?'pasta':'focus'; render();
+  group=next;renderPresets();
 }
 $('kitchen-tab').onclick=()=>switchGroup('kitchen');
 $('everyday-tab').onclick=()=>switchGroup('everyday');
@@ -382,7 +376,9 @@ $('custom-form').onsubmit=e=>{
   const ms=(Number($('custom-hours').value)*3600+Number($('custom-minutes').value)*60+Number($('custom-seconds').value))*1000;
   if(!name || !validDuration(ms)) {$('form-error').textContent=tr('invalid');return;}
   unlockAudio();
-  if(addTimer(name,ms)) {
+  if(!allowChange(()=>$('custom-form').querySelector('.dialog-submit').click()))return;
+  const art=editingIncoming?null:current()?.presetId||current()?.art||draft;
+  if(addTimer(name,ms,null,art)) {
     $('custom-dialog').close();
     if(editingIncoming) {
       $('shared-timer').hidden=true;track(fromGuide?'guide_started':'shared_timer_started');
@@ -397,7 +393,7 @@ document.addEventListener('click',()=>{
 },true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
 readState();
-selected=timers.find(t=>t.status==='running')?.id || null;
+
 const requestedLanguage=new URLSearchParams(location.search).get('lang');
 if(requestedLanguage && Object.hasOwn(messages,requestedLanguage)) {language=requestedLanguage;save();}
 localize();render();
@@ -410,11 +406,14 @@ initCommerce({
   tr,notify:toast,
   getSelection:()=>{
     const t=current();
-    if(t) return {name:labelFor(t),duration:t.durationMs};
+    if(t) return {name:labelFor(t),duration:t.durationMs,art:t.presetId||t.art};
     const p=presets.find(p=>p.id===draft) || presets[2];
-    return {name:tr(p.id),duration:durationOf(p)};
+    return {name:tr(p.id),duration:durationOf(p),art:p.id};
   },
-  start:(name,duration)=>{unlockAudio();if(addTimer(name,duration)) $('queue-dialog').close();}
+  start:function start(name,duration,art){
+    unlockAudio();
+    if(allowChange(()=>start(name,duration,art))&&addTimer(name,duration,null,art))$('picker-dialog').close();
+  }
 });
 
 const incoming=parseShare(location.search);
@@ -431,7 +430,7 @@ if(incoming) {
   if(fromGuide) {$('incoming-title').dataset.i18n='quickTimer';$('incoming-title').textContent=tr('quickTimer');}
   $('shared-description').textContent=incoming.name+' · '+formatTime(incoming.duration);
   $('shared-edit').onclick=()=>openCustom(incoming);
-  $('shared-start').onclick=()=>{unlockAudio();if(addTimer(incoming.name,incoming.duration)) {$('shared-timer').hidden=true;track(fromGuide?'guide_started':'shared_timer_started');}};
+  $('shared-start').onclick=()=>{unlockAudio();if(allowChange(()=>$('shared-start').click())&&addTimer(incoming.name,incoming.duration)) {$('shared-timer').hidden=true;track(fromGuide?'guide_started':'shared_timer_started');}};
   $('shared-dismiss').onclick=()=>$('shared-timer').hidden=true;
 }
 $('share-action').onclick=()=>{

@@ -1,58 +1,54 @@
 export const messages = {
   en: {
     eyebrow:'EVERYDAY TIME TOOLS',headline:'Make time for what matters.',intro:'Set a timer in seconds. Keep your day moving, one task at a time.',
-    quickStart:'QUICK START',presets:'Choose a preset',workspace:'WORKSPACE',myTimers:'My timers',clearDone:'Clear finished',
+    quickStart:'QUICK START',presets:'Choose a preset',workspace:'WORKSPACE',
     alerts:'Timer alerts',alertHint:'Get a notification when a timer ends while the app is open.',enableNotifications:'Enable notifications',
     notificationsOn:'Notifications enabled',notificationsDenied:'Notifications blocked',unsupported:'Notifications unavailable',
     footer:'Timers are saved on this device. Keep the app open for reliable alerts.',
     customKicker:'YOUR TIMER',customTimer:'Custom timer',timerName:'Timer name',hours:'Hours',minutes:'Minutes',seconds:'Seconds',startTimer:'Start timer',
     ready:'Ready',running:'Running',paused:'Paused',finished:'Finished',start:'Start',pause:'Pause',resume:'Resume',restart:'Restart',reset:'Reset',remove:'Remove',
     focus:'Focus',cooking:'Cooking',break:'Break',laundry:'Laundry',custom:'Custom timer',minUnit:'min',
-    emptyTitle:'No timers yet',emptyHint:'Start a preset or create a custom timer.',
     testSound:'Test sound',soundBlocked:'Sound blocked. Open Settings and tap Test sound.',soundOn:'Mute sound',soundOff:'Enable sound',language:'Language',close:'Close',
-    limit:'You can keep up to 12 timers. Remove one to add another.',invalid:'Enter a duration from 1 second to 24 hours.',
+    stopTimer:'Stop timer',stopPlan:'Cancel plan',stopAsk:'Stop the current timer?',stopPlanAsk:'Cancel this meal and its reminders?',stopAllAsk:'Stop all existing timers?',keepCurrent:'Go back',replaceTimer:'Replace',limit:'Plan up to 12 dishes.',invalid:'Enter a duration from 1 second to 24 hours.',
     doneToast:'Timer finished',notifyTitle:'Timer finished',select:'Select timer'
   },
   ko: {
     eyebrow:'일상의 시간 도구',headline:'소중한 일에 시간을 쓰세요.',intro:'몇 초 만에 타이머를 설정하고 하루의 일을 하나씩 끝내세요.',
-    quickStart:'빠른 시작',presets:'프리셋 선택',workspace:'작업 공간',myTimers:'내 타이머',clearDone:'완료 항목 지우기',
+    quickStart:'빠른 시작',presets:'프리셋 선택',workspace:'작업 공간',
     alerts:'타이머 알림',alertHint:'앱이 열려 있을 때 타이머가 끝나면 알림을 받습니다.',enableNotifications:'알림 켜기',
     notificationsOn:'알림 켜짐',notificationsDenied:'알림 차단됨',unsupported:'알림 지원 안 됨',
     footer:'타이머는 이 기기에 저장됩니다. 안정적인 알림을 위해 앱을 열어 두세요.',
     customKicker:'나의 타이머',customTimer:'직접 설정',timerName:'타이머 이름',hours:'시간',minutes:'분',seconds:'초',startTimer:'타이머 시작',
     ready:'준비',running:'실행 중',paused:'일시 정지',finished:'완료',start:'시작',pause:'일시 정지',resume:'계속',restart:'다시 시작',reset:'초기화',remove:'삭제',
     focus:'집중',cooking:'요리',break:'휴식',laundry:'빨래',custom:'직접 설정',minUnit:'분',
-    emptyTitle:'아직 타이머가 없어요',emptyHint:'프리셋을 시작하거나 직접 만들어 보세요.',
     testSound:'미리 듣기',soundBlocked:'소리 재생이 차단됐어요. 설정에서 미리 듣기를 눌러 주세요.',soundOn:'소리 끄기',soundOff:'소리 켜기',language:'언어',close:'닫기',
-    limit:'타이머는 최대 12개까지 저장할 수 있어요.',invalid:'1초부터 24시간까지 설정해 주세요.',
+    stopTimer:'타이머 종료',stopPlan:'계획 취소',stopAsk:'현재 타이머를 종료할까요?',stopPlanAsk:'식사 계획과 알림을 모두 취소할까요?',stopAllAsk:'기존 타이머를 모두 종료할까요?',keepCurrent:'돌아가기',replaceTimer:'교체하기',limit:'요리는 최대 12개까지 예약할 수 있어요.',invalid:'1초부터 24시간까지 설정해 주세요.',
     doneToast:'타이머 완료',notifyTitle:'타이머 완료',select:'타이머 선택'
   },
   es: {
     eyebrow:'HERRAMIENTAS DE TIEMPO',headline:'Haz tiempo para lo importante.',intro:'Configura un temporizador en segundos y organiza tu día, tarea a tarea.',
-    quickStart:'INICIO RÁPIDO',presets:'Elige un ajuste',workspace:'ESPACIO DE TRABAJO',myTimers:'Mis temporizadores',clearDone:'Borrar terminados',
+    quickStart:'INICIO RÁPIDO',presets:'Elige un ajuste',workspace:'ESPACIO DE TRABAJO',
     alerts:'Alertas',alertHint:'Recibe una notificación al terminar mientras la app esté abierta.',enableNotifications:'Activar notificaciones',
     notificationsOn:'Notificaciones activadas',notificationsDenied:'Notificaciones bloqueadas',unsupported:'Notificaciones no disponibles',
     footer:'Los temporizadores se guardan en este dispositivo. Mantén la app abierta para recibir alertas fiables.',
     customKicker:'TU TEMPORIZADOR',customTimer:'Temporizador personalizado',timerName:'Nombre',hours:'Horas',minutes:'Minutos',seconds:'Segundos',startTimer:'Iniciar temporizador',
     ready:'Listo',running:'En marcha',paused:'En pausa',finished:'Terminado',start:'Iniciar',pause:'Pausar',resume:'Continuar',restart:'Reiniciar',reset:'Restablecer',remove:'Eliminar',
     focus:'Enfoque',cooking:'Cocina',break:'Descanso',laundry:'Lavado',custom:'Personalizado',minUnit:'min',
-    emptyTitle:'Aún no hay temporizadores',emptyHint:'Inicia uno predefinido o crea uno personalizado.',
     testSound:'Probar sonido',soundBlocked:'Audio bloqueado. Pulsa Probar sonido en Ajustes.',soundOn:'Silenciar sonido',soundOff:'Activar sonido',language:'Idioma',close:'Cerrar',
-    limit:'Puedes guardar hasta 12 temporizadores.',invalid:'Introduce una duración de 1 segundo a 24 horas.',
+    stopTimer:'Detener',stopPlan:'Cancelar plan',stopAsk:'¿Detener el temporizador actual?',stopPlanAsk:'¿Cancelar el plan y sus avisos?',stopAllAsk:'¿Detener todos los temporizadores?',keepCurrent:'Volver',replaceTimer:'Reemplazar',limit:'Máximo 12 platos.',invalid:'Introduce una duración de 1 segundo a 24 horas.',
     doneToast:'Temporizador terminado',notifyTitle:'Temporizador terminado',select:'Seleccionar temporizador'
   },
   ja: {
     eyebrow:'日常の時間ツール',headline:'大切なことに時間を使おう。',intro:'数秒でタイマーを設定して、毎日の作業を一つずつ進めましょう。',
-    quickStart:'クイックスタート',presets:'プリセットを選択',workspace:'ワークスペース',myTimers:'マイタイマー',clearDone:'完了分を削除',
+    quickStart:'クイックスタート',presets:'プリセットを選択',workspace:'ワークスペース',
     alerts:'タイマー通知',alertHint:'アプリを開いている間、終了時に通知を受け取れます。',enableNotifications:'通知を有効にする',
     notificationsOn:'通知は有効です',notificationsDenied:'通知はブロックされています',unsupported:'通知は利用できません',
     footer:'タイマーはこの端末に保存されます。通知のためアプリを開いたままにしてください。',
     customKicker:'自分のタイマー',customTimer:'カスタムタイマー',timerName:'タイマー名',hours:'時間',minutes:'分',seconds:'秒',startTimer:'タイマー開始',
     ready:'準備完了',running:'実行中',paused:'一時停止',finished:'完了',start:'開始',pause:'一時停止',resume:'再開',restart:'もう一度',reset:'リセット',remove:'削除',
     focus:'集中',cooking:'料理',break:'休憩',laundry:'洗濯',custom:'カスタム',minUnit:'分',
-    emptyTitle:'タイマーはまだありません',emptyHint:'プリセットを開始するか、作成してください。',
     testSound:'試聴する',soundBlocked:'設定で「試聴する」をタップして音声を許可してください。',soundOn:'音を消す',soundOff:'音を有効にする',language:'言語',close:'閉じる',
-    limit:'タイマーは最大12個です。',invalid:'1秒から24時間で設定してください。',
+    stopTimer:'タイマー停止',stopPlan:'予定を取消',stopAsk:'今のタイマーを停止しますか？',stopPlanAsk:'食事の予定と通知を取り消しますか？',stopAllAsk:'すべてのタイマーを停止しますか？',keepCurrent:'戻る',replaceTimer:'切り替える',limit:'料理は12品までです。',invalid:'1秒から24時間で設定してください。',
     doneToast:'タイマー完了',notifyTitle:'タイマー完了',select:'タイマーを選択'
   }
 };
@@ -96,10 +92,10 @@ Object.assign(messages.ko,{timerTitle:'타이머',timerIntro:'시간을 설정�
 Object.assign(messages.es,{timerTitle:'Temporizador',timerIntro:'Define una duración o elige un ajuste.',currentTimer:'Temporizador actual'});
 Object.assign(messages.ja,{timerTitle:'タイマー',timerIntro:'時間を設定するか、プリセットを選んでください。',currentTimer:'現在のタイマー'});
 
-Object.assign(messages.en,{pasta:'Pasta',tea:'Tea',eggs:'Eggs',rice:'Rice',kitchen:'Kitchen',everyday:'Everyday',kitchenTitle:'Kitchen timers',everydayTitle:'Everyday timers',kitchenIntro:'Keep every dish on time, all at once.',everydayIntro:'A timer for the little things in your day.',quickTimers:'Quick timers',exampleHint:'Example times. Adjust to your recipe.',editTime:'Adjust time',newTimer:'Add a timer',currentTimer:'Timer dial',myTimers:'Timer queue',emptyTitle:'Your queue is clear',emptyHint:'Start a timer and it will appear here.'});
-Object.assign(messages.ko,{pasta:'파스타',tea:'차',eggs:'달걀',rice:'밥',kitchen:'주방',everyday:'일상',kitchenTitle:'주방 타이머',everydayTitle:'일상 타이머',kitchenIntro:'여러 요리의 시간을 한눈에 관리하세요.',everydayIntro:'일상의 작은 일을 위한 타이머예요.',quickTimers:'빠른 타이머',exampleHint:'예시 시간입니다. 조리법에 맞게 조절하세요.',editTime:'시간 조절',newTimer:'타이머 추가',currentTimer:'타이머 다이얼',myTimers:'타이머 대기열',emptyTitle:'대기열이 비어 있어요',emptyHint:'타이머를 시작하면 여기에 표시됩니다.'});
-Object.assign(messages.es,{pasta:'Pasta',tea:'Té',eggs:'Huevos',rice:'Arroz',kitchen:'Cocina',everyday:'Diario',kitchenTitle:'Temporizadores de cocina',everydayTitle:'Temporizadores diarios',kitchenIntro:'Controla el tiempo de varios platos a la vez.',everydayIntro:'Un temporizador para las pequeñas tareas del día.',quickTimers:'Temporizadores rápidos',exampleHint:'Tiempos de ejemplo. Ajústalos a tu receta.',editTime:'Ajustar tiempo',newTimer:'Añadir temporizador',currentTimer:'Reloj',myTimers:'Cola de temporizadores',emptyTitle:'La cola está vacía',emptyHint:'Los temporizadores aparecerán aquí al iniciarlos.'});
-Object.assign(messages.ja,{pasta:'パスタ',tea:'お茶',eggs:'卵',rice:'ご飯',kitchen:'キッチン',everyday:'日常',kitchenTitle:'キッチンタイマー',everydayTitle:'日常タイマー',kitchenIntro:'複数の料理の時間をまとめて管理。',everydayIntro:'日々の小さな作業に使えるタイマー。',quickTimers:'クイックタイマー',exampleHint:'時間は目安です。レシピに合わせて調整してください。',editTime:'時間を調整',newTimer:'タイマーを追加',currentTimer:'タイマーダイヤル',myTimers:'タイマー一覧',emptyTitle:'タイマーはありません',emptyHint:'開始したタイマーがここに表示されます。'});
+Object.assign(messages.en,{pasta:'Pasta',tea:'Tea',eggs:'Eggs',rice:'Rice',kitchen:'Kitchen',everyday:'Everyday',kitchenTitle:'Kitchen timers',everydayTitle:'Everyday timers',kitchenIntro:'Keep every dish on time, all at once.',everydayIntro:'A timer for the little things in your day.',quickTimers:'Quick timers',exampleHint:'Example times. Adjust to your recipe.',editTime:'Adjust time',currentTimer:'Timer dial',});
+Object.assign(messages.ko,{pasta:'파스타',tea:'차',eggs:'달걀',rice:'밥',kitchen:'주방',everyday:'일상',kitchenTitle:'주방 타이머',everydayTitle:'일상 타이머',kitchenIntro:'여러 요리의 시간을 한눈에 관리하세요.',everydayIntro:'일상의 작은 일을 위한 타이머예요.',quickTimers:'빠른 타이머',exampleHint:'예시 시간입니다. 조리법에 맞게 조절하세요.',editTime:'시간 조절',currentTimer:'타이머 다이얼',});
+Object.assign(messages.es,{pasta:'Pasta',tea:'Té',eggs:'Huevos',rice:'Arroz',kitchen:'Cocina',everyday:'Diario',kitchenTitle:'Temporizadores de cocina',everydayTitle:'Temporizadores diarios',kitchenIntro:'Controla el tiempo de varios platos a la vez.',everydayIntro:'Un temporizador para las pequeñas tareas del día.',quickTimers:'Temporizadores rápidos',exampleHint:'Tiempos de ejemplo. Ajústalos a tu receta.',editTime:'Ajustar tiempo',currentTimer:'Reloj',});
+Object.assign(messages.ja,{pasta:'パスタ',tea:'お茶',eggs:'卵',rice:'ご飯',kitchen:'キッチン',everyday:'日常',kitchenTitle:'キッチンタイマー',everydayTitle:'日常タイマー',kitchenIntro:'複数の料理の時間をまとめて管理。',everydayIntro:'日々の小さな作業に使えるタイマー。',quickTimers:'クイックタイマー',exampleHint:'時間は目安です。レシピに合わせて調整してください。',editTime:'時間を調整',currentTimer:'タイマーダイヤル',});
 
 Object.assign(messages.en,{everydayHint:'Choose a preset or adjust the time.'});
 Object.assign(messages.ko,{everydayHint:'프리셋을 고르거나 시간을 조절하세요.'});

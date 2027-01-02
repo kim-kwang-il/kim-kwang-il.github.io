@@ -8,10 +8,10 @@
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/style.css?v=18">
+  <link rel="stylesheet" href="/style.css?v=28">
   
-  <link rel="stylesheet" href="/pixel.css?v=22">
-  <link rel="stylesheet" href="/classic.css?v=27">
+  <link rel="stylesheet" href="/pixel.css?v=28">
+  <link rel="stylesheet" href="/classic.css?v=28">
   <title>Daily Timer</title>
 <link rel="canonical" href="https://kim-kwang-il.github.io/"></head>
 <body class="timer-home">
@@ -22,10 +22,6 @@
         <span>Daily Timer</span>
       </a>
       <div class="home-tools">
-      <button id="queue-action" class="icon-button settings-trigger" type="button" aria-label="Timer queue" data-i18n-label="myTimers">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h10"/></svg>
-        <span class="queue-badge" id="count" hidden>0</span>
-      </button>
       <button id="settings-action" class="icon-button settings-trigger" type="button" aria-label="Settings" data-i18n-label="settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
       </button>
@@ -57,10 +53,8 @@
           <div class="clock-actions">
             <button class="primary-button" id="main-action"></button>
             <button class="secondary-button" id="extend" hidden>+0:30</button>
-            <button class="secondary-button" id="another" hidden>+</button>
           </div>
         </div>
-        <button id="next" hidden></button>
         <div id="taste" hidden><p data-i18n="rate"></p><div id="votes"></div></div>
         <button id="meal-open" class="text-button" data-i18n="meal"></button>
       </div>
@@ -86,24 +80,23 @@
     <div class="presets" id="presets"></div>
     <p class="preset-hint" data-i18n="exampleHint">Example times. Adjust to your recipe.</p>
     <details id="history"><summary data-i18n="history"></summary><div id="records"></div><button class="text-button" id="erase" data-i18n="erase"></button></details>
-    <button class="text-button" id="edit-time" type="button" data-i18n="editTime">Adjust time</button>
-  </dialog>
-  <dialog id="queue-dialog" aria-labelledby="queue-title">
-    <div class="dialog-heading"><h2 id="queue-title" data-i18n="myTimers">Timer queue</h2><button id="queue-close" class="icon-button" type="button" aria-label="Close" data-i18n-label="close">×</button></div>
-    <aside class="queue-panel">
-      <button id="custom-action" class="secondary-button new-timer" type="button"></button>
-      <div id="timer-list" class="timer-list"></div>
-      <button class="clear-button" id="clear-done" type="button" hidden data-i18n="clearDone">Clear finished</button>
+    <div class="timer-options">
+      <button class="text-button" id="edit-time" type="button" data-i18n="editTime">Adjust time</button>
+      <button class="text-button" id="stop-action" type="button" data-i18n="stopTimer" hidden></button>
       <button class="text-button" id="share-action" type="button" data-i18n="shareTimer">Share timer</button>
-      <div class="notification-box">
-        <strong data-i18n="alerts">Timer alerts</strong><p data-i18n="alertHint">Get a notification when a timer ends while the app is open.</p>
-        <button id="notify-action" class="text-button" type="button" data-i18n="enableNotifications">Enable notifications</button>
-      </div>
-    </aside>
-    <section class="saved-panel" aria-labelledby="saved-title">
-      <div class="saved-heading"><h2 id="saved-title" data-i18n="savedTitle">Saved presets</h2><button id="save-preset" class="text-button" type="button" data-i18n="savePreset">Save current preset</button></div>
+    </div>
+    <details class="saved-panel" id="saved-options">
+      <summary data-i18n="savedTitle">Saved presets</summary>
+      <button id="save-preset" class="text-button" type="button" data-i18n="savePreset">Save current preset</button>
       <div id="saved-list"></div><p id="saved-hint" data-i18n="savedHint">Save up to 2 presets for quick access.</p>
-    </section>
+    </details>
+  </dialog>
+  <dialog id="change-dialog" aria-labelledby="change-title">
+    <h2 id="change-title"></h2>
+    <div class="change-actions">
+      <button id="keep-current" class="secondary-button" data-i18n="keepCurrent" autofocus></button>
+      <button id="confirm-change" class="primary-button"></button>
+    </div>
   </dialog>
   <section id="ad-slot" class="ad-slot" hidden><span data-i18n="advertisement">Advertisement</span><div id="ad-content"></div></section>
   <dialog id="settings-dialog">
@@ -113,6 +106,10 @@
     </div>
     <div class="settings-row"><span data-i18n="sound">Sound</span><button id="test-sound" class="text-button" type="button" data-i18n="testSound">Test sound</button><button id="sound-toggle" class="icon-button" type="button"></button></div>
       <div class="settings-row"><button id="pro-action" class="text-button" type="button">Daily Timer Pro</button></div>
+      <div class="notification-box">
+        <strong data-i18n="alerts">Timer alerts</strong><p data-i18n="alertHint">Get a notification when a timer ends while the app is open.</p>
+        <button id="notify-action" class="text-button" type="button" data-i18n="enableNotifications">Enable notifications</button>
+      </div>
     <footer class="footer"><span data-i18n="footer">Timers are saved on this device. Keep the app open for reliable alerts.</span><a class="guides-link" href="/guides/en/index.html" data-i18n="guides">Timer guides</a><a href="/privacy.html" data-i18n="privacyPolicy">Privacy policy</a><label id="metrics-option" hidden><input id="metrics-consent" type="checkbox"> <span data-i18n="metricsConsent">Share anonymous usage counts</span></label><button id="privacy-options" class="text-button" type="button" hidden data-i18n="privacyOptions">Privacy and cookie settings</button></footer>
   </dialog>
   <dialog id="custom-dialog">
@@ -158,6 +155,6 @@
     </form>
   </dialog>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/app.js?v=27"></script>
+  <script type="module" src="/app.js?v=28"></script>
 </body>
 </html>

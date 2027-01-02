@@ -105,7 +105,7 @@ function mountMore(actions,el){
     <div class="more-links"></div>`;
   document.body.append(menu);
   menu.querySelector('.adjusters').append(el('extend'));
-  for(const [id,key] of [['queue-action','myTimers'],['meal-open','meal'],['settings-action','settings']]){
+  for(const [id,key] of [['meal-open','meal'],['settings-action','settings']]){
     const button=el(id);
     const label=document.createElement('span');
     label.dataset.i18n=key;
@@ -122,8 +122,6 @@ function mountMore(actions,el){
     const r=menu.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)menu.close();
   });
-  // The dish picker already offers another timer. Use this key only during a scheduled wait.
-  el('another').dataset.i18n='newTimer';
   return {trim:menu.querySelector('.trim-keys'),minus:el('less-time'),plus:el('more-time'),more,readout:el('precise-time')};
 }
 

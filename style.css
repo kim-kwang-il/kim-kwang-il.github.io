@@ -29,7 +29,7 @@ a{color:var(--accent)}
 .pro-button{padding:0 10px;font-size:14px;font-weight:600}
 .language{padding:0 5px}
 .language select{border:0;background:transparent;color:var(--ink);font-size:14px;cursor:pointer;max-width:110px}
-.icon-button svg,.primary-button svg,.secondary-button svg,.timer-controls svg,.bell-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon-button svg,.primary-button svg,.secondary-button svg,.bell-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .page{max-width:1080px;margin:auto;padding:0 24px 24px}
 .page-heading{padding:30px 0 22px}
 h1,h2,p{margin:0}
@@ -38,7 +38,7 @@ h1,h2,p{margin:0}
 h2{font-size:18px;line-height:1.35;letter-spacing:-.025em;font-weight:600}
 .workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.85fr);gap:20px;align-items:start}
 .main-stack{display:grid;gap:16px;min-width:0}
-.timer-panel,.queue-panel,.saved-panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;min-width:0}
+.timer-panel,.saved-panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;min-width:0}
 .clock-area{padding:26px 24px 24px}
 .clock{display:flex;align-items:center;flex-direction:column;gap:5px}
 .clock-label{font-size:17px;font-weight:600}
@@ -56,7 +56,7 @@ h2{font-size:18px;line-height:1.35;letter-spacing:-.025em;font-weight:600}
 .secondary-button:hover,.icon-button:hover,.pro-button:hover{background:var(--soft)}
 #share-action{border-color:transparent;color:var(--muted);font-weight:500}
 .preset-panel{border-top:1px solid var(--line);padding:18px 20px}
-.panel-heading,.queue-heading,.saved-heading,.dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel-heading,.saved-heading,.dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .panel-heading{margin-bottom:12px}
 .preset-tabs{display:flex;gap:2px}
 .preset-tabs button{min-height:34px;border:0;background:transparent;padding:5px 9px;border-radius:5px;font-size:14px;color:var(--muted)}
@@ -68,25 +68,11 @@ h2{font-size:18px;line-height:1.35;letter-spacing:-.025em;font-weight:600}
 .preset-name{font-size:15px;font-weight:600;overflow-wrap:anywhere}
 .preset-duration{font:500 12px/1.4 var(--mono);color:var(--muted)}
 .preset-hint{font-size:12px;line-height:1.5;color:var(--muted);margin-top:8px}
-.queue-panel,.saved-panel{padding:18px}
-.queue-heading{margin-bottom:12px}
-.count{font:500 13px var(--mono);color:var(--muted)}
-.new-timer{width:100%;margin-bottom:12px}
-.timer-list{display:grid}
-.empty-state{padding:14px 0;border-top:1px solid var(--line)}
-.empty-state strong{font-size:15px;font-weight:600}
-.empty-state p,.notification-box p,.saved-panel p,.dialog-note,#preset-duration,#pro-status{font-size:13px;line-height:1.5;color:var(--muted);margin-top:4px}
-.timer-card{padding:12px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:3px 8px}
-.timer-card.active .timer-card-title{color:var(--accent)}
-.timer-card-title{grid-column:1/-1;border:0;background:none;padding:0;text-align:left;font-size:16px;font-weight:600;overflow-wrap:anywhere}
-.timer-card-time{font:500 24px/1.2 var(--mono);letter-spacing:-.06em}
-.timer-card-status{font-size:12px;color:var(--muted);align-self:center}
-.timer-controls{grid-column:1/-1;display:flex;gap:5px;margin-top:4px}
-.timer-controls button{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface);border-radius:5px}
-.timer-controls svg{width:16px;height:16px}
+.saved-panel{padding:18px}
+.notification-box p,.saved-panel p,.dialog-note,#preset-duration,#pro-status{font-size:13px;line-height:1.5;color:var(--muted);margin-top:4px}
 .notification-box{margin-top:8px;padding-top:14px;border-top:1px solid var(--line)}
 .bell-icon{display:none}
-.text-button,.clear-button{border:0;background:transparent;color:var(--accent);padding:3px 0;font-size:14px;font-weight:500;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.text-button{border:0;background:transparent;color:var(--accent);padding:3px 0;font-size:14px;font-weight:500;text-align:left;text-decoration:underline;text-underline-offset:3px}
 .saved-heading{flex-wrap:wrap}
 #saved-list{display:grid;gap:7px;margin-top:10px}
 #saved-list:empty{margin:0}
@@ -131,24 +117,23 @@ dialog::backdrop{background:#25252255}
  .time.long{font-size:clamp(36px,10vw,54px)}
  .preset-panel{padding:14px}
  .presets{grid-template-columns:repeat(2,minmax(0,1fr))}
- .queue-panel,.saved-panel{padding:14px}
+ .saved-panel{padding:14px}
  .footer{gap:8px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 
 
 .timer-home{--canvas:#faf9f5;--ink:#20211d;--accent:#c73812;--accent-hover:#aa300c;background:var(--canvas);color:var(--ink)}
-.site-header,.timer-panel,.queue-panel,.saved-panel{background:none;border:0}
+.site-header,.timer-panel,.saved-panel{background:none;border:0}
 .header-inner{max-width:840px;height:76px}
 .home-tools{margin-left:auto;display:flex;gap:8px}
-.settings-trigger,.timer-controls button{position:relative;width:44px;height:44px;background:none;border:0}
+.settings-trigger{position:relative;width:44px;height:44px;background:none;border:0}
 .settings-trigger svg{width:22px;height:22px}
-.queue-badge{position:absolute;right:0;top:0;background:var(--accent);color:white;border-radius:20px;font-size:11px;padding:2px 5px}
 .timer-home .page{max-width:650px;min-height:calc(100svh - 76px);display:grid;align-items:center;padding:12px 20px 9svh}
 .clock-area{padding:0;text-align:center}
 .clock{gap:0}
-#choose-action,#next{border:0;background:none;font-size:21px;font-weight:500;display:inline-flex;align-items:center;gap:10px;min-height:48px;max-width:80vw}
-#clock-label,#next{overflow-wrap:anywhere}
+#choose-action{border:0;background:none;font-size:21px;font-weight:500;display:inline-flex;align-items:center;gap:10px;min-height:48px;max-width:80vw}
+#clock-label{overflow-wrap:anywhere}
 .time{font:400 clamp(76px,23vw,164px)/1.1 "Plex Sans",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.065em;padding-right:.065em}
 .time.long{font-size:clamp(48px,14vw,104px)}
 #scale,.progress-track{width:100%;height:76px;position:relative;margin:26px auto 34px}
@@ -164,18 +149,16 @@ dialog::backdrop{background:#25252255}
 #scale:has(:not(:focus-visible)):not(:has(:focus-visible)){outline:none}
 .progress-track{height:5px;margin:60px auto 71px;background:#deded7}
 .clock-actions{margin:0;gap:10px}
-#main-action,#extend,#another{height:58px;border-radius:32px;font-size:18px;transition:transform .15s}
+#main-action,#extend{height:58px;border-radius:32px;font-size:18px;transition:transform .15s}
 #main-action{min-width:min(220px,65vw);gap:12px}
 #main-action[data-action^="start:"] svg,#main-action[data-action^="resume:"] svg{fill:currentColor}
 #main-action[data-action^="pause:"] svg{stroke-width:3.5}
-#another{width:58px;font-size:25px;font-weight:400}
 .clock-actions button:active{transform:scale(.96)}
-#next{margin-top:20px;font-size:16px;color:var(--accent)}
 #main-action[data-action^="restart:"] svg{fill:none;stroke-width:2.2;width:20px;height:20px}
 #sound-toggle{width:44px;height:44px;flex-shrink:0}
 #test-sound{min-height:44px;margin-inline:auto 14px;padding-inline:8px;text-align:center}
 .settings-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
-.queue-panel,.saved-panel{padding:10px 0}
+.saved-panel{padding:10px 0}
 dialog{border-radius:22px;padding:24px}
 #picker-dialog .presets{grid-template-columns:1fr 1fr;margin:16px 0}
 #picker-dialog button{min-height:44px}
@@ -184,7 +167,7 @@ dialog{border-radius:22px;padding:24px}
 #picker-dialog .preset.selected svg{color:var(--accent)}
 #picker-dialog .preset-duration{justify-self:start}
 @media(max-width:365px){#picker-dialog{padding:16px}#picker-dialog .preset{padding:8px;column-gap:7px}}
-@media(max-width:500px){.clock-actions:has(#extend:not([hidden])) #main-action{min-width:110px}#another,#extend,#main-action{height:50px;font-size:16px}#another{width:50px;font-size:24px}}
+@media(max-width:500px){.clock-actions:has(#extend:not([hidden])) #main-action{min-width:110px}#extend,#main-action{height:50px;font-size:16px}}
 #scale{touch-action:none;cursor:ew-resize}#duration,#ticks{pointer-events:none}
 #meal-open{display:block;margin:22px auto 0;min-height:44px;text-decoration:none;color:var(--muted)}
 #taste{margin:20px auto 0}#votes{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:8px 0}
@@ -195,3 +178,13 @@ dialog{border-radius:22px;padding:24px}
 #history{margin:14px 0}summary{cursor:pointer}
 #meal-dialog{max-height:90svh;overflow:auto}
 #reason,#original{font-size:14px}#reason{color:var(--muted);margin:10px auto}#dishes input,#serve{min-width:0;max-width:100%}
+
+.timer-options,.change-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px}
+.timer-options .text-button,#saved-options button,#saved-options summary,.change-actions button{min-height:44px}
+#saved-options{border-top:1px solid var(--line);border-radius:0;padding:6px 0 0}
+#saved-options summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:15px;font-weight:500}
+#saved-options summary:after{content:"+";font-size:20px}
+#saved-options[open] summary:after{content:"−"}
+#saved-options .saved-row button:first-child{min-width:0;overflow-wrap:anywhere;text-align:left}
+#saved-options .saved-row button span:last-child{flex:none}
+.change-actions{margin-top:20px;justify-content:flex-end;gap:8px}

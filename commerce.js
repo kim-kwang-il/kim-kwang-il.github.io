@@ -17,7 +17,7 @@ export function initCommerce({tr,getSelection,start,notify}) {
       const run=document.createElement('button');run.type='button';run.className='secondary-button';
       const name=document.createElement('span');name.textContent=p.name;
       const time=document.createElement('span');time.textContent=formatTime(p.duration);run.append(name,time);
-      run.onclick=()=>start(p.name,p.duration);
+      run.onclick=()=>start(p.name,p.duration,p.art);
       const remove=document.createElement('button');remove.type='button';remove.className='secondary-button';remove.textContent='×';
       remove.setAttribute('aria-label',tr('remove'));remove.onclick=()=>{saved=saved.filter(x=>x!==p);write(PRESETS,saved);render();};
       row.append(run,remove);list.append(row);
@@ -38,7 +38,7 @@ export function initCommerce({tr,getSelection,start,notify}) {
   $('save-form').onsubmit=e=>{
     e.preventDefault();const name=$('preset-name').value.trim();
     if(!name || !pendingSelection || saved.length>=(pro?50:2)) return;
-    saved.push({name:name.slice(0,60),duration:pendingSelection.duration});write(PRESETS,saved);track('preset_saved');
+    saved.push({name:name.slice(0,60),duration:pendingSelection.duration,art:pendingSelection.art});write(PRESETS,saved);track('preset_saved');
     $('save-dialog').close();render();notify(tr('saved'));
   };
   $('pro-action').parentElement.hidden=true;document.addEventListener('daily-language',render);render();

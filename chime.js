@@ -32,13 +32,19 @@ function wav(samples) {
 
 export function createChime(onBlocked) {
   let media, context, samples, source, arm, generation = 0;
-  function prepare() {
-    if (!samples) samples = makeTone();
+  // Tiny effects share the alarm context without priming the media element.
+  function effectContext(activate) {
+    if (!activate) return context;
     try {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       if (AudioContext && (!context || context.state === 'closed')) context = new AudioContext();
       if (context && context.state !== 'running') context.resume().catch(() => {});
-    } catch {}
+      return context;
+    } catch { return null; }
+  }
+  function prepare() {
+    if (!samples) samples = makeTone();
+    effectContext(true);
     if (media) return;
     try {
       // Prime one media element during a tap. A separate silent clip prevents
@@ -113,7 +119,7 @@ export function createChime(onBlocked) {
       key.start();
     } catch {} // A blocked click must never block starting the timer.
   }
-  return {prepare, play, stop, keyClick};
+  return {prepare, play, stop, keyClick, effectContext};
 }
 
 // A suspended browser can leave play() or resume() pending indefinitely.

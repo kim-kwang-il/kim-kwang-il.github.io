@@ -123,3 +123,8 @@ es:['Planificar comida','Servir a las','Plato','Programar','Elige una hora en la
 ja:['食事の計画','食事の時刻','料理','予約する','24時間以内で調理時間を確保できる時刻を選んでください。','画面を開いたままにしてください。タイマーは自動で始まります。','開始まで','調理開始','調理時間はどうでしたか？','短い','ちょうどいい','長い','好みの時間','調理履歴','履歴を消去','料理を追加','次回','初期値に戻す']
 })) 'meal serve dish schedule late keep until cook rate short perfect long personal history erase addDish nextTime original'.split(' ').forEach((k,i)=>messages[lang][k]=words[i]);
 for(const [lang,model] of Object.entries({en:'On-device AI · {n} ratings',ko:'기기 내 AI 추천 · 평가 {n}회',ja:'端末内AIの提案 · 評価{n}件',es:'IA local · {n} valoraciones'}))messages[lang].model=model;
+
+Object.assign(messages.ko,{gameEffects:'게임 효과음',timerTicks:'초침 소리'});
+Object.assign(messages.en,{gameEffects:'Game effects',timerTicks:'Timer ticks'});
+Object.assign(messages.es,{gameEffects:'Efectos de juego',timerTicks:'Tic-tac'});
+Object.assign(messages.ja,{gameEffects:'ゲーム効果音',timerTicks:'秒針の音'});

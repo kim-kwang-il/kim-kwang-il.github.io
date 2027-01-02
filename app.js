@@ -1,11 +1,12 @@
+import {mountGameSound} from './game-sound.js?v=29';
 import {mountDials} from './dials.js?v=28';
-import {showChef,presetIcon} from './pixel.js?v=28';
-import {createChime} from './chime.js?v=23';
+import {showChef,presetIcon} from './pixel.js?v=29';
+import {createChime} from './chime.js?v=29';
 import {mealDate,localMinute,plan,mealTimers,learn} from './kitchen.js';
 import {track,initMetrics} from './metrics.js';
 import {shareURL,parseShare} from './share.js';
 import {initCommerce} from './commerce.js?v=28';
-import {messages} from './i18n.js?v=28';
+import {messages} from './i18n.js?v=29';
 import {extendTimer,MAX_TIMERS,validDuration,validTimer,remaining,createTimer,reconcile,pauseTimer,resumeTimer,restartTimer,formatTime} from './timer.js';
 
 const $ = id => document.getElementById(id);
@@ -54,7 +55,7 @@ function toast(message) {
 }
 const chimes=createChime(()=>toast(tr('soundBlocked')));
 function unlockAudio() { if(sound) chimes.prepare(); }
-function chime() { if(sound) chimes.play(); }
+function chime() { if(sound){game?.quiet();chimes.play();} }
 function labelFor(t) {return presets.some(p=>p.id===t.presetId) ? tr(t.presetId) : t.label;}
 function current() {return timers.find(t=>t.id===selected);}
 function localize() {
@@ -69,6 +70,7 @@ function localize() {
   document.dispatchEvent(new Event('daily-language'));
 }
 function renderSound() {
+  game?.refresh();
   const b=$('sound-toggle');
   if($('test-sound')) $('test-sound').hidden=!sound;
   if(!sound) chimes.stop();
@@ -163,14 +165,18 @@ $('meal-form').onsubmit=e=>{
     t.meal=true;
     if(match)t.presetId=match.id;
   }
-  timers=batch;selected=batch[0].id;
+  timers=batch;selected=batch[0].id;game?.play('start');
   save();track('meal_scheduled');if(guidedMeal)track('guide_started');$('meal-dialog').close();render();
 };
 
 $('original').onclick=()=>{adjusted=presets.find(p=>p.id===draft).minutes*60000;renderClock();};
 const slider=$('duration');
-slider.oninput=()=>{adjusted=Number(slider.value)*1000;renderClock();};
-$('extend').onclick=()=>{const t=current();if(t)changeTimer(t.id,x=>extendTimer(x));};
+slider.oninput=()=>{
+  const ms=Number(slider.value)*1000;
+  if(ms!==adjusted)game?.play('adjust');
+  adjusted=ms;renderClock();
+};
+$('extend').onclick=()=>{const t=current();if(t){changeTimer(t.id,x=>extendTimer(x));game?.play('extra');}};
 function scale(seconds){
   if(slider.dataset.seconds===String(seconds))return;
   slider.dataset.seconds=seconds;slider.value=seconds;
@@ -186,6 +192,7 @@ function scale(seconds){
   }
 }
 const showDials=new URLSearchParams(location.search).get('theme')==='classic'?mountDials(()=>{if(sound)chimes.keyClick();}):null;
+const game=showDials?null:mountGameSound(chimes,()=>sound);
 if(!showDials){
   let drag;
   $('scale').addEventListener('pointerdown',e=>{
@@ -227,6 +234,7 @@ let confirmed=false;
 function allowChange(retry,stop=false){
   const active=liveTimers();
   if(!active.length||confirmed)return true;
+  game?.play('open');
   const dialog=$('change-dialog');
   const meal=active.some(activeMeal);
   const question=meal?'stopPlanAsk':active.length>1?'stopAllAsk':'stopAsk';
@@ -245,6 +253,7 @@ function allowChange(retry,stop=false){
 $('keep-current').onclick=()=>$('change-dialog').close();
 function choosePreset(id,stop=false){
   if(!allowChange(()=>choosePreset(id,stop),stop))return;
+  game?.play(stop?'stop':'select');
   timers=[];selected=null;adjusted=null;draft=id;
   save();
   $('picker-dialog').close();
@@ -268,6 +277,7 @@ function renderClock() {
   $('stop-action').hidden=!t||t.status==='done'||activeMeal(t);
   $('clock').dataset.state=t?t.status:'ready';
   const faceState=waiting(t)?'waiting':$('clock').dataset.state;
+  game?.clock(t?.id,faceState,ms);
   if(showDials)showDials(faceState,ms,language);
   else showChef(faceState,ms/duration,language,t?(t.presetId||t.art):p.id);
   $('scale').hidden=!!t;
@@ -296,7 +306,7 @@ function addTimer(label,ms,presetId,art) {
   const match=presets.find(p=>tr(p.id)===label);
   if(presetId||match)t.presetId=presetId||match.id;
   else if(presets.some(p=>p.id===art))t.art=art;
-  timers=[t];selected=t.id;save();render();track('timer_started');return true;
+  timers=[t];selected=t.id;save();render();game?.play('start');track('timer_started');return true;
 }
 function tick() {
   let sounded=false;
@@ -326,6 +336,7 @@ $('main-action').onclick=()=>{
   if(activeMeal(t))choosePreset(t.presetId||draft,true);
   else if(t){
     if(t.status==='done'){timers=[t];delete t.meal;}
+    game?.play(t.status==='done'?'restart':t.status==='running'?'pause':'resume');
     toggleTimer(t.id);
   }
   else {const p=presets.find(p=>p.id===draft) || presets[2];const learned=adjusted===null&&records.find(r=>r.key===p.id);

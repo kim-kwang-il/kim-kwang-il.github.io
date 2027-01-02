@@ -172,3 +172,20 @@ html:has(.classic){background:#f6f5f0}
  .timer-home:not(.classic) #picker-dialog .preset{grid-template-columns:28px minmax(0,1fr);padding-inline:6px;column-gap:6px}
  .preset canvas{width:28px;height:28px}
 }
+
+/* Keep secondary sound choices off the timer face. */
+#game-sound{padding-block:6px}
+#game-sound label{min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+#game-sound input{
+  appearance:none;-webkit-appearance:none;cursor:pointer;flex:none;margin:0;
+  width:44px;height:44px;display:grid;align-items:center;
+  border:none;border-radius:6px;padding:0;background:none
+}
+#game-sound input:before,#game-sound input:after{content:"";grid-area:1/1;border-radius:20px}
+#game-sound input:before{height:26px;background:#67797c}
+#game-sound input:after{width:20px;height:20px;background:white;transform:translateX(3px)}
+#game-sound input:checked:before{background:var(--accent)}
+#game-sound input:checked:after{transform:translateX(21px)}
+#game-sound input:disabled{opacity:.45;cursor:default}
+#game-sound+.settings-row[hidden]+.notification-box{margin-top:0}
+@media(prefers-reduced-motion:no-preference){#game-sound input:after{transition:transform .12s ease-out}}

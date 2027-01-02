@@ -10,7 +10,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/style.css?v=28">
   
-  <link rel="stylesheet" href="/pixel.css?v=28">
+  <link rel="stylesheet" href="/pixel.css?v=29">
   <link rel="stylesheet" href="/classic.css?v=28">
   <title>Daily Timer</title>
 <link rel="canonical" href="https://kim-kwang-il.github.io/"></head>
@@ -105,6 +105,10 @@
       <label class="language"><select id="language" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="es">Español</option><option value="ja">日本語</option></select></label>
     </div>
     <div class="settings-row"><span data-i18n="sound">Sound</span><button id="test-sound" class="text-button" type="button" data-i18n="testSound">Test sound</button><button id="sound-toggle" class="icon-button" type="button"></button></div>
+    <div id="game-sound" hidden>
+      <label><span data-i18n="gameEffects">Game effects</span><input type="checkbox" role="switch" id="effects-toggle"></label>
+      <label><span data-i18n="timerTicks">Timer ticks</span><input type="checkbox" role="switch" id="ticks-toggle"></label>
+    </div>
       <div class="settings-row"><button id="pro-action" class="text-button" type="button">Daily Timer Pro</button></div>
       <div class="notification-box">
         <strong data-i18n="alerts">Timer alerts</strong><p data-i18n="alertHint">Get a notification when a timer ends while the app is open.</p>
@@ -155,6 +159,6 @@
     </form>
   </dialog>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/app.js?v=28"></script>
+  <script type="module" src="/app.js?v=29"></script>
 </body>
 </html>

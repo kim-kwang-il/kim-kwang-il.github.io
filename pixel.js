@@ -330,6 +330,7 @@ pad.onclick=()=>{
   const now=performance.now();
   combo=now-lastTap<1050?combo%3+1:1;
   lastTap=now;pet=5;animate();
+  pad.dispatchEvent(new CustomEvent('pet',{detail:combo}));
 };
 document.addEventListener('visibilitychange',animate);
 reduced.addEventListener?.('change',animate);
